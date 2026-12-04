@@ -1,7 +1,7 @@
-From bf56569bdbbc4b462666736101ae57da6349edff Mon Sep 17 00:00:00 2001
+From 524d487522a6035c89c5022ab18a90adecc2a186 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Mon, 5 Oct 2026 00:43:20 +0900
-Subject: [PATCH 10/12] =?UTF-8?q?comet-nixos:=20shmem=20evict=20=E3=81=AE?=
+Subject: [PATCH 10/16] =?UTF-8?q?comet-nixos:=20shmem=20evict=20=E3=81=AE?=
  =?UTF-8?q?=20still-mapped=20folio=20=E3=82=92=20free=20=E3=81=97=E3=81=AA?=
  =?UTF-8?q?=E3=81=84=20+=20=E5=87=BA=E5=8A=9B=20ratelimit=20=E5=8C=96?=
 MIME-Version: 1.0
@@ -28,10 +28,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 37 insertions(+), 19 deletions(-)
 
 diff --git a/mm/filemap.c b/mm/filemap.c
-index a664f1f8ae70f..5a7a04b22744f 100644
+index 6c0c63ad3b65..20774ac7ee81 100644
 --- a/mm/filemap.c
 +++ b/mm/filemap.c
-@@ -172,26 +172,44 @@ static void filemap_unaccount_folio(struct address_space *mapping,
+@@ -174,26 +174,44 @@ static void filemap_unaccount_folio(struct address_space *mapping,
  
  	VM_BUG_ON_FOLIO(folio_mapped(folio), folio);
  	if (!IS_ENABLED(CONFIG_DEBUG_VM) && unlikely(folio_mapped(folio))) {

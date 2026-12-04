@@ -1,5 +1,13 @@
+From 4797c7210ebbe7a9f19b59a2f6ead6b71b726fa0 Mon Sep 17 00:00:00 2001
 From: kenh0u <kenh0u@users.noreply.github.com>
-Subject: [PATCH] comet-nixos: 0010 のコメント修正(free は呼び出し元経路のまま)
+Date: Fri, 4 Dec 2026 09:09:54 +0900
+Subject: [PATCH 14/16] =?UTF-8?q?comet-nixos:=200010=20=E3=81=AE=E3=82=B3?=
+ =?UTF-8?q?=E3=83=A1=E3=83=B3=E3=83=88=E4=BF=AE=E6=AD=A3(free=20=E3=81=AF?=
+ =?UTF-8?q?=E5=91=BC=E3=81=B3=E5=87=BA=E3=81=97=E5=85=83=E7=B5=8C=E8=B7=AF?=
+ =?UTF-8?q?=E3=81=AE=E3=81=BE=E3=81=BE)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 0010(bf56569)のコメント「folio は refcount 残置で leak する」は不正確。
 filemap_unaccount_folio 自体は free をしない診断位置であり、free は
@@ -7,11 +15,14 @@ filemap_unaccount_folio 自体は free をしない診断位置であり、free 
 ratelimit 化 + mapping_exiting による見込み付き救済 free の廃止」のみ。
 挙動変更はなし(コメントのみ)。
 ---
- mm/filemap.c | 10 ++++++----
- 1 file changed, 7 insertions(+), 3 deletions(-)
---- a/mm/filemap.c	2026-11-18 20:36:43.292224270 +0900
-+++ b/mm/filemap.c	2026-11-18 20:36:50.278530214 +0900
-@@ -207,8 +207,12 @@
+ mm/filemap.c | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/mm/filemap.c b/mm/filemap.c
+index 20774ac7ee81..13b0f7f2885b 100644
+--- a/mm/filemap.c
++++ b/mm/filemap.c
+@@ -209,8 +209,12 @@ static void filemap_unaccount_folio(struct address_space *mapping,
  		}
  
  		/*
@@ -26,6 +37,6 @@ ratelimit 化 + mapping_exiting による見込み付き救済 free の廃止」
  		 */
  	}
  
-
 -- 
 2.54.0
+

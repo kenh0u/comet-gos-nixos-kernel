@@ -1,7 +1,7 @@
-From 8306c0a831fade3e26205739edfc728130e135d5 Mon Sep 17 00:00:00 2001
+From da452178cf8fc2293d2bd5ed14942e9c817b4c20 Mon Sep 17 00:00:00 2001
 From: kenhou <kenhou@local>
 Date: Tue, 29 Sep 2026 12:46:25 +0900
-Subject: [PATCH 07/12] =?UTF-8?q?comet-nixos:=20KernelSU=20=E3=82=92=20LKM?=
+Subject: [PATCH 07/16] =?UTF-8?q?comet-nixos:=20KernelSU=20=E3=82=92=20LKM?=
  =?UTF-8?q?(=3Dm)=E5=8C=96=20+=20KSU=5FVERSION=20=E3=82=92=2032601=20?=
  =?UTF-8?q?=E3=81=B8?=
 MIME-Version: 1.0
@@ -16,11 +16,11 @@ Content-Transfer-Encoding: 8bit
 Co-Authored-By: Claude <noreply@anthropic.com>
 ---
  drivers/kernelsu/Kbuild | 6 ++++--
- nixos_gki.fragment      | 8 +++++++-
- 2 files changed, 11 insertions(+), 3 deletions(-)
+ nixos_gki.fragment      | 7 ++++++-
+ 2 files changed, 10 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/kernelsu/Kbuild b/drivers/kernelsu/Kbuild
-index e81d107614d66..208f7591f4044 100644
+index f867d16867aa..208f7591f404 100644
 --- a/drivers/kernelsu/Kbuild
 +++ b/drivers/kernelsu/Kbuild
 @@ -131,8 +131,10 @@ $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repo
@@ -37,10 +37,10 @@ index e81d107614d66..208f7591f4044 100644
  
  KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
 diff --git a/nixos_gki.fragment b/nixos_gki.fragment
-index 866c3401eca6c..64ee5ee7550d8 100644
+index f60c7ba51f9c..33695be4c7f7 100644
 --- a/nixos_gki.fragment
 +++ b/nixos_gki.fragment
-@@ -109,4 +109,10 @@ CONFIG_CAN_ETAS_ES58X=m
+@@ -109,4 +109,9 @@ CONFIG_CAN_ETAS_ES58X=m
  CONFIG_USB_PRINTER=m
  
  # ---- KernelSU (kprobe+LSM hook 方式。KPROBES/EXT4_FS は GKI 既定で成立) ----

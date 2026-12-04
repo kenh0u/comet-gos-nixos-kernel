@@ -1,7 +1,7 @@
-From fce029c8a95338b87be1f3b089fce40bab6917b3 Mon Sep 17 00:00:00 2001
+From f86dd80627ed9e0d1a8493ad299fbcd29b9a7b33 Mon Sep 17 00:00:00 2001
 From: kenhou <kenhou@local>
 Date: Tue, 29 Sep 2026 17:03:22 +0900
-Subject: [PATCH 08/12] =?UTF-8?q?comet-nixos:=20KSU=20LKM=20=E5=8C=96?=
+Subject: [PATCH 08/16] =?UTF-8?q?comet-nixos:=20KSU=20LKM=20=E5=8C=96?=
  =?UTF-8?q?=E3=81=AE=E9=85=8D=E5=82=99=E5=91=A8=E3=82=8A(kernelsu.ko=20?=
  =?UTF-8?q?=E3=82=92=20system=5Fdlkm=20=E3=81=B8)?=
 MIME-Version: 1.0
@@ -39,10 +39,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  create mode 100644 security/selinux/include/flask.h
 
 diff --git a/BUILD.bazel b/BUILD.bazel
-index ad00f81945b88..46faa4466c4cc 100644
+index 49ba1b47559f..d238373f57e4 100644
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -72,6 +72,9 @@ write_file(
+@@ -77,6 +77,9 @@ write_file(
      name = "gki_system_dlkm_modules_arm64",
      out = "android/gki_system_dlkm_modules_arm64",
      content = get_gki_modules_list("arm64") + [
@@ -53,7 +53,7 @@ index ad00f81945b88..46faa4466c4cc 100644
          "",
      ],
 diff --git a/kernel/Makefile b/kernel/Makefile
-index c6e7c75299296..0e60fb2f093cd 100644
+index c6e7c7529929..150cba23db46 100644
 --- a/kernel/Makefile
 +++ b/kernel/Makefile
 @@ -156,3 +156,7 @@ $(obj)/kheaders_data.tar.xz: FORCE
@@ -66,7 +66,7 @@ index c6e7c75299296..0e60fb2f093cd 100644
 +obj-y += ksu_module_exports.o
 diff --git a/kernel/ksu_module_exports.c b/kernel/ksu_module_exports.c
 new file mode 100644
-index 0000000000000..26876b6b765cd
+index 000000000000..e686aaf395e5
 --- /dev/null
 +++ b/kernel/ksu_module_exports.c
 @@ -0,0 +1,103 @@
@@ -174,10 +174,10 @@ index 0000000000000..26876b6b765cd
 +EXPORT_SYMBOL_GPL(task_work_add);
 +EXPORT_SYMBOL_GPL(__tracepoint_sys_enter);
 diff --git a/modules.bzl b/modules.bzl
-index 79f9858575349..f47f5753314c7 100644
+index ad62f7d747ec..edb6334025cd 100644
 --- a/modules.bzl
 +++ b/modules.bzl
-@@ -144,6 +144,9 @@ _ARM_GKI_MODULES_LIST = [
+@@ -142,6 +142,9 @@ _ARM_GKI_MODULES_LIST = [
  _ARM64_GKI_MODULES_LIST = [
      # keep sorted
      "arch/arm64/geniezone/gzvm.ko",
@@ -188,7 +188,7 @@ index 79f9858575349..f47f5753314c7 100644
  
  _RISCV64_GKI_MODULES_LIST = [
 diff --git a/scripts/mod/modpost.c b/scripts/mod/modpost.c
-index e03438c3503ae..014bde90ffc98 100644
+index b0633eccfcba..1470c42f051f 100644
 --- a/scripts/mod/modpost.c
 +++ b/scripts/mod/modpost.c
 @@ -49,7 +49,7 @@ static bool extra_warn;
@@ -202,7 +202,7 @@ index e03438c3503ae..014bde90ffc98 100644
  /* In kernel, this size is defined in linux/module.h;
 diff --git a/security/selinux/include/av_permissions.h b/security/selinux/include/av_permissions.h
 new file mode 100644
-index 0000000000000..4f61c41d1f99e
+index 000000000000..4f61c41d1f99
 --- /dev/null
 +++ b/security/selinux/include/av_permissions.h
 @@ -0,0 +1,1707 @@
@@ -1915,7 +1915,7 @@ index 0000000000000..4f61c41d1f99e
 +#endif
 diff --git a/security/selinux/include/flask.h b/security/selinux/include/flask.h
 new file mode 100644
-index 0000000000000..753d958399131
+index 000000000000..753d95839913
 --- /dev/null
 +++ b/security/selinux/include/flask.h
 @@ -0,0 +1,189 @@

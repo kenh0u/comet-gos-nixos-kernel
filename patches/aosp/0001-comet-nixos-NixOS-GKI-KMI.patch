@@ -1,7 +1,7 @@
-From 41b540c9ec492a589736d78355f8e3d6f5bbd2bf Mon Sep 17 00:00:00 2001
+From a7c0da56fa37ff10a308ce2c1f96e0e3f3697e68 Mon Sep 17 00:00:00 2001
 From: comet-nixos <comet@localhost>
 Date: Wed, 23 Sep 2026 05:12:54 +0900
-Subject: [PATCH 01/12] =?UTF-8?q?comet-nixos:=20NixOS/=E3=82=B3=E3=83=B3?=
+Subject: [PATCH 01/16] =?UTF-8?q?comet-nixos:=20NixOS/=E3=82=B3=E3=83=B3?=
  =?UTF-8?q?=E3=83=86=E3=83=8A=E6=8B=A1=E5=BC=B5GKI=E8=A8=AD=E5=AE=9A?=
  =?UTF-8?q?=EF=BC=88KMI=E8=BF=BD=E5=8A=A0=E3=83=AA=E3=82=B9=E3=83=88?=
  =?UTF-8?q?=E5=90=AB=E3=82=80=EF=BC=89?=
@@ -19,10 +19,10 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 nixos_gki.fragment
 
 diff --git a/BUILD.bazel b/BUILD.bazel
-index d5c90df099870..b339475e6fb64 100644
+index dadb964e3f45..81af7868b9a3 100644
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -103,6 +103,9 @@ filegroup(
+@@ -108,6 +108,9 @@ filegroup(
          "android/abi_gki_aarch64_asr",
          "android/abi_gki_aarch64_asus",
          "android/abi_gki_aarch64_bcmstb",
@@ -32,7 +32,7 @@ index d5c90df099870..b339475e6fb64 100644
          "android/abi_gki_aarch64_db845c",
          "android/abi_gki_aarch64_exynos",
          "android/abi_gki_aarch64_exynosauto",
-@@ -136,9 +139,17 @@ filegroup(
+@@ -142,9 +145,17 @@ filegroup(
      visibility = ["//visibility:public"],
  )
  
@@ -53,7 +53,7 @@ index d5c90df099870..b339475e6fb64 100644
          "rewrite_absolute_paths_in_config": True,
 diff --git a/android/abi_gki_aarch64_comet_nixos b/android/abi_gki_aarch64_comet_nixos
 new file mode 100644
-index 0000000000000..ada14807ae729
+index 000000000000..ada14807ae72
 --- /dev/null
 +++ b/android/abi_gki_aarch64_comet_nixos
 @@ -0,0 +1,3 @@
@@ -61,7 +61,7 @@ index 0000000000000..ada14807ae729
 +  fb_register_client
 +  fb_unregister_client
 diff --git a/modules.bzl b/modules.bzl
-index 52d92225aab4c..752f39e042ac8 100644
+index 498783b36b7a..83955acb4ca0 100644
 --- a/modules.bzl
 +++ b/modules.bzl
 @@ -6,6 +6,8 @@ This module contains a full list of kernel modules
@@ -121,12 +121,12 @@ index 52d92225aab4c..752f39e042ac8 100644
      "net/mac802154/mac802154.ko",
      "net/nfc/nfc.ko",
 -    "net/rfkill/rfkill.ko",
-     "net/tipc/diag.ko",
-     "net/tipc/tipc.ko",
  ]
+ 
+ # Deprecated - Use `get_gki_modules_list` function instead.
 diff --git a/nixos_gki.fragment b/nixos_gki.fragment
 new file mode 100644
-index 0000000000000..465c45f51605e
+index 000000000000..465c45f51605
 --- /dev/null
 +++ b/nixos_gki.fragment
 @@ -0,0 +1,490 @@

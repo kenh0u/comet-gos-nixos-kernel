@@ -1,7 +1,7 @@
-From 0a26600923cde5ecf76f19fb639df40f0d553872 Mon Sep 17 00:00:00 2001
+From 260886f951759d1575e4fcbfa7831bdb505ca28a Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Wed, 23 Sep 2026 23:05:30 +0900
-Subject: [PATCH 02/12] =?UTF-8?q?comet-nixos:=20GKI=20fragment=20=E3=82=92?=
+Subject: [PATCH 02/16] =?UTF-8?q?comet-nixos:=20GKI=20fragment=20=E3=82=92?=
  =?UTF-8?q?=E6=9C=80=E5=B0=8F=E5=8C=96(namespace=20=E3=81=AE=E3=81=BF)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -25,10 +25,10 @@ Content-Transfer-Encoding: 8bit
  delete mode 100644 android/abi_gki_aarch64_comet_nixos
 
 diff --git a/BUILD.bazel b/BUILD.bazel
-index b339475e6fb64..ad00f81945b88 100644
+index 81af7868b9a3..49ba1b47559f 100644
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -103,9 +103,6 @@ filegroup(
+@@ -108,9 +108,6 @@ filegroup(
          "android/abi_gki_aarch64_asr",
          "android/abi_gki_aarch64_asus",
          "android/abi_gki_aarch64_bcmstb",
@@ -38,7 +38,7 @@ index b339475e6fb64..ad00f81945b88 100644
          "android/abi_gki_aarch64_db845c",
          "android/abi_gki_aarch64_exynos",
          "android/abi_gki_aarch64_exynosauto",
-@@ -139,8 +136,7 @@ filegroup(
+@@ -145,8 +142,7 @@ filegroup(
      visibility = ["//visibility:public"],
  )
  
@@ -48,7 +48,7 @@ index b339475e6fb64..ad00f81945b88 100644
  filegroup(
      name = "nixos_gki_fragment",
      srcs = ["nixos_gki.fragment"],
-@@ -148,8 +144,7 @@ filegroup(
+@@ -154,8 +150,7 @@ filegroup(
  
  define_common_kernels(target_configs = {
      "kernel_aarch64": {
@@ -60,7 +60,7 @@ index b339475e6fb64..ad00f81945b88 100644
          "rewrite_absolute_paths_in_config": True,
 diff --git a/android/abi_gki_aarch64_comet_nixos b/android/abi_gki_aarch64_comet_nixos
 deleted file mode 100644
-index ada14807ae729..0000000000000
+index ada14807ae72..000000000000
 --- a/android/abi_gki_aarch64_comet_nixos
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -68,7 +68,7 @@ index ada14807ae729..0000000000000
 -  fb_register_client
 -  fb_unregister_client
 diff --git a/modules.bzl b/modules.bzl
-index 752f39e042ac8..52d92225aab4c 100644
+index 83955acb4ca0..498783b36b7a 100644
 --- a/modules.bzl
 +++ b/modules.bzl
 @@ -6,8 +6,6 @@ This module contains a full list of kernel modules
@@ -128,11 +128,11 @@ index 752f39e042ac8..52d92225aab4c 100644
      "net/mac802154/mac802154.ko",
      "net/nfc/nfc.ko",
 +    "net/rfkill/rfkill.ko",
-     "net/tipc/diag.ko",
-     "net/tipc/tipc.ko",
  ]
+ 
+ # Deprecated - Use `get_gki_modules_list` function instead.
 diff --git a/nixos_gki.fragment b/nixos_gki.fragment
-index 465c45f51605e..bb2e0ea35a4af 100644
+index 465c45f51605..4693531bb28f 100644
 --- a/nixos_gki.fragment
 +++ b/nixos_gki.fragment
 @@ -1,490 +1,14 @@

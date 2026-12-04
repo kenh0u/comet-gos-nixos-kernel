@@ -1,7 +1,7 @@
-From afe415b74a5fb76e84af2ffc85f6eb039b04b27c Mon Sep 17 00:00:00 2001
+From 0a00dd0e43e0b877b61b40cde8dbbb142d5803f7 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Sep 2026 00:08:13 +0900
-Subject: [PATCH 05/12] =?UTF-8?q?comet-nixos:=20KernelSU=20=E3=82=92=20GKI?=
+Subject: [PATCH 05/16] =?UTF-8?q?comet-nixos:=20KernelSU=20=E3=82=92=20GKI?=
  =?UTF-8?q?=20=E3=82=AB=E3=83=BC=E3=83=8D=E3=83=AB=E3=81=AB=E7=B5=84?=
  =?UTF-8?q?=E8=BE=BC(=E3=83=A1=E3=82=A4=E3=83=B3=20comet=20=E5=9F=B7?=
  =?UTF-8?q?=E8=A1=8C=E7=94=A8)?=
@@ -196,7 +196,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  create mode 100644 drivers/kernelsu/tools/check_symbol.c
 
 diff --git a/drivers/Kconfig b/drivers/Kconfig
-index 19ee995bd0ae1..4a8b603e3fe13 100644
+index 19ee995bd0ae..4a8b603e3fe1 100644
 --- a/drivers/Kconfig
 +++ b/drivers/Kconfig
 @@ -240,3 +240,5 @@ source "drivers/peci/Kconfig"
@@ -206,7 +206,7 @@ index 19ee995bd0ae1..4a8b603e3fe13 100644
 +
 +source "drivers/kernelsu/Kconfig"
 diff --git a/drivers/Makefile b/drivers/Makefile
-index bdf1c66141c9b..d69d75d156d6b 100644
+index bdf1c66141c9..d69d75d156d6 100644
 --- a/drivers/Makefile
 +++ b/drivers/Makefile
 @@ -189,3 +189,5 @@ obj-$(CONFIG_COUNTER)		+= counter/
@@ -217,7 +217,7 @@ index bdf1c66141c9b..d69d75d156d6b 100644
 +obj-$(CONFIG_KSU) += kernelsu/
 diff --git a/drivers/kernelsu/.clang-format b/drivers/kernelsu/.clang-format
 new file mode 100644
-index 0000000000000..f7a2ed1c0e326
+index 000000000000..f7a2ed1c0e32
 --- /dev/null
 +++ b/drivers/kernelsu/.clang-format
 @@ -0,0 +1,548 @@
@@ -771,7 +771,7 @@ index 0000000000000..f7a2ed1c0e326
 +...
 diff --git a/drivers/kernelsu/.gitignore b/drivers/kernelsu/.gitignore
 new file mode 100644
-index 0000000000000..bce41b2d316c3
+index 000000000000..bce41b2d316c
 --- /dev/null
 +++ b/drivers/kernelsu/.gitignore
 @@ -0,0 +1,26 @@
@@ -803,7 +803,7 @@ index 0000000000000..bce41b2d316c3
 +out
 diff --git a/drivers/kernelsu/Kbuild b/drivers/kernelsu/Kbuild
 new file mode 100644
-index 0000000000000..eecfcece5c970
+index 000000000000..eecfcece5c97
 --- /dev/null
 +++ b/drivers/kernelsu/Kbuild
 @@ -0,0 +1,167 @@
@@ -976,7 +976,7 @@ index 0000000000000..eecfcece5c970
 +# Keep a new line here!! Because someone may append config
 diff --git a/drivers/kernelsu/Kconfig b/drivers/kernelsu/Kconfig
 new file mode 100644
-index 0000000000000..88e228117f102
+index 000000000000..88e228117f10
 --- /dev/null
 +++ b/drivers/kernelsu/Kconfig
 @@ -0,0 +1,46 @@
@@ -1028,7 +1028,7 @@ index 0000000000000..88e228117f102
 +endmenu
 diff --git a/drivers/kernelsu/LICENSE b/drivers/kernelsu/LICENSE
 new file mode 100644
-index 0000000000000..d159169d10508
+index 000000000000..d159169d1050
 --- /dev/null
 +++ b/drivers/kernelsu/LICENSE
 @@ -0,0 +1,339 @@
@@ -1373,7 +1373,7 @@ index 0000000000000..d159169d10508
 +Public License instead of this License.
 diff --git a/drivers/kernelsu/Makefile b/drivers/kernelsu/Makefile
 new file mode 100644
-index 0000000000000..f3485588554bf
+index 000000000000..f3485588554b
 --- /dev/null
 +++ b/drivers/kernelsu/Makefile
 @@ -0,0 +1,36 @@
@@ -1415,7 +1415,7 @@ index 0000000000000..f3485588554bf
 +# Keep a new line here!! Because someone may append config
 diff --git a/drivers/kernelsu/build-all-x64.sh b/drivers/kernelsu/build-all-x64.sh
 new file mode 100755
-index 0000000000000..8a91223663d62
+index 000000000000..8a91223663d6
 --- /dev/null
 +++ b/drivers/kernelsu/build-all-x64.sh
 @@ -0,0 +1,68 @@
@@ -1489,7 +1489,7 @@ index 0000000000000..8a91223663d62
 +ls -l out-x64/*/kernelsu.ko
 diff --git a/drivers/kernelsu/build-all.sh b/drivers/kernelsu/build-all.sh
 new file mode 100755
-index 0000000000000..37adfe82bf71e
+index 000000000000..37adfe82bf71
 --- /dev/null
 +++ b/drivers/kernelsu/build-all.sh
 @@ -0,0 +1,33 @@
@@ -1528,7 +1528,7 @@ index 0000000000000..37adfe82bf71e
 +ls -l kernelsu-*.ko
 diff --git a/drivers/kernelsu/core/init.c b/drivers/kernelsu/core/init.c
 new file mode 100644
-index 0000000000000..d1b37901e7b4c
+index 000000000000..d1b37901e7b4
 --- /dev/null
 +++ b/drivers/kernelsu/core/init.c
 @@ -0,0 +1,238 @@
@@ -1772,7 +1772,7 @@ index 0000000000000..d1b37901e7b4c
 +#endif
 diff --git a/drivers/kernelsu/feature/adb_root.c b/drivers/kernelsu/feature/adb_root.c
 new file mode 100644
-index 0000000000000..5945bd168d9a5
+index 000000000000..5945bd168d9a
 --- /dev/null
 +++ b/drivers/kernelsu/feature/adb_root.c
 @@ -0,0 +1,233 @@
@@ -2011,7 +2011,7 @@ index 0000000000000..5945bd168d9a5
 +}
 diff --git a/drivers/kernelsu/feature/adb_root.h b/drivers/kernelsu/feature/adb_root.h
 new file mode 100644
-index 0000000000000..154a466ded412
+index 000000000000..154a466ded41
 --- /dev/null
 +++ b/drivers/kernelsu/feature/adb_root.h
 @@ -0,0 +1,12 @@
@@ -2029,7 +2029,7 @@ index 0000000000000..154a466ded412
 +#endif
 diff --git a/drivers/kernelsu/feature/kernel_umount.c b/drivers/kernelsu/feature/kernel_umount.c
 new file mode 100644
-index 0000000000000..7e337abff786f
+index 000000000000..7e337abff786
 --- /dev/null
 +++ b/drivers/kernelsu/feature/kernel_umount.c
 @@ -0,0 +1,138 @@
@@ -2173,7 +2173,7 @@ index 0000000000000..7e337abff786f
 +}
 diff --git a/drivers/kernelsu/feature/kernel_umount.h b/drivers/kernelsu/feature/kernel_umount.h
 new file mode 100644
-index 0000000000000..e544895574097
+index 000000000000..e54489557409
 --- /dev/null
 +++ b/drivers/kernelsu/feature/kernel_umount.h
 @@ -0,0 +1,23 @@
@@ -2202,7 +2202,7 @@ index 0000000000000..e544895574097
 +#endif
 diff --git a/drivers/kernelsu/feature/selinux_hide.c b/drivers/kernelsu/feature/selinux_hide.c
 new file mode 100644
-index 0000000000000..fbb6c44f5cc3a
+index 000000000000..fbb6c44f5cc3
 --- /dev/null
 +++ b/drivers/kernelsu/feature/selinux_hide.c
 @@ -0,0 +1,1146 @@
@@ -3354,7 +3354,7 @@ index 0000000000000..fbb6c44f5cc3a
 +#endif
 diff --git a/drivers/kernelsu/feature/selinux_hide.h b/drivers/kernelsu/feature/selinux_hide.h
 new file mode 100644
-index 0000000000000..5a0437108a8bd
+index 000000000000..5a0437108a8b
 --- /dev/null
 +++ b/drivers/kernelsu/feature/selinux_hide.h
 @@ -0,0 +1,10 @@
@@ -3370,7 +3370,7 @@ index 0000000000000..5a0437108a8bd
 +#endif
 diff --git a/drivers/kernelsu/feature/sucompat.c b/drivers/kernelsu/feature/sucompat.c
 new file mode 100644
-index 0000000000000..f5cd7bf232a4a
+index 000000000000..f5cd7bf232a4
 --- /dev/null
 +++ b/drivers/kernelsu/feature/sucompat.c
 @@ -0,0 +1,282 @@
@@ -3658,7 +3658,7 @@ index 0000000000000..f5cd7bf232a4a
 +}
 diff --git a/drivers/kernelsu/feature/sucompat.h b/drivers/kernelsu/feature/sucompat.h
 new file mode 100644
-index 0000000000000..5e2cfe11ba85b
+index 000000000000..5e2cfe11ba85
 --- /dev/null
 +++ b/drivers/kernelsu/feature/sucompat.h
 @@ -0,0 +1,17 @@
@@ -3681,7 +3681,7 @@ index 0000000000000..5e2cfe11ba85b
 +#endif
 diff --git a/drivers/kernelsu/feature/sulog.c b/drivers/kernelsu/feature/sulog.c
 new file mode 100644
-index 0000000000000..aa8a35a7a15d4
+index 000000000000..aa8a35a7a15d
 --- /dev/null
 +++ b/drivers/kernelsu/feature/sulog.c
 @@ -0,0 +1,66 @@
@@ -3753,7 +3753,7 @@ index 0000000000000..aa8a35a7a15d4
 +}
 diff --git a/drivers/kernelsu/feature/sulog.h b/drivers/kernelsu/feature/sulog.h
 new file mode 100644
-index 0000000000000..77ccd60e00e56
+index 000000000000..77ccd60e00e5
 --- /dev/null
 +++ b/drivers/kernelsu/feature/sulog.h
 @@ -0,0 +1,10 @@
@@ -3769,7 +3769,7 @@ index 0000000000000..77ccd60e00e56
 +#endif
 diff --git a/drivers/kernelsu/hook/arm64/patch_memory.c b/drivers/kernelsu/hook/arm64/patch_memory.c
 new file mode 100644
-index 0000000000000..c344bd5517e16
+index 000000000000..c344bd5517e1
 --- /dev/null
 +++ b/drivers/kernelsu/hook/arm64/patch_memory.c
 @@ -0,0 +1,237 @@
@@ -4012,7 +4012,7 @@ index 0000000000000..c344bd5517e16
 +#endif /* __aarch64__ */
 diff --git a/drivers/kernelsu/hook/arm64/syscall_hook.c b/drivers/kernelsu/hook/arm64/syscall_hook.c
 new file mode 100644
-index 0000000000000..f8d052c315bed
+index 000000000000..f8d052c315be
 --- /dev/null
 +++ b/drivers/kernelsu/hook/arm64/syscall_hook.c
 @@ -0,0 +1,256 @@
@@ -4274,7 +4274,7 @@ index 0000000000000..f8d052c315bed
 +#endif /* __aarch64__ */
 diff --git a/drivers/kernelsu/hook/lsm_hook.c b/drivers/kernelsu/hook/lsm_hook.c
 new file mode 100644
-index 0000000000000..4598c6bcc5093
+index 000000000000..4598c6bcc509
 --- /dev/null
 +++ b/drivers/kernelsu/hook/lsm_hook.c
 @@ -0,0 +1,475 @@
@@ -4755,7 +4755,7 @@ index 0000000000000..4598c6bcc5093
 +}
 diff --git a/drivers/kernelsu/hook/lsm_hook.h b/drivers/kernelsu/hook/lsm_hook.h
 new file mode 100644
-index 0000000000000..7389578724783
+index 000000000000..738957872478
 --- /dev/null
 +++ b/drivers/kernelsu/hook/lsm_hook.h
 @@ -0,0 +1,84 @@
@@ -4845,7 +4845,7 @@ index 0000000000000..7389578724783
 +#endif
 diff --git a/drivers/kernelsu/hook/patch_memory.h b/drivers/kernelsu/hook/patch_memory.h
 new file mode 100644
-index 0000000000000..0814d5f55ea3f
+index 000000000000..0814d5f55ea3
 --- /dev/null
 +++ b/drivers/kernelsu/hook/patch_memory.h
 @@ -0,0 +1,33 @@
@@ -4884,7 +4884,7 @@ index 0000000000000..0814d5f55ea3f
 +#endif
 diff --git a/drivers/kernelsu/hook/riscv64/insn.h b/drivers/kernelsu/hook/riscv64/insn.h
 new file mode 100644
-index 0000000000000..69f80fe119844
+index 000000000000..69f80fe11984
 --- /dev/null
 +++ b/drivers/kernelsu/hook/riscv64/insn.h
 @@ -0,0 +1,57 @@
@@ -4947,7 +4947,7 @@ index 0000000000000..69f80fe119844
 +#endif
 diff --git a/drivers/kernelsu/hook/riscv64/patch_memory.c b/drivers/kernelsu/hook/riscv64/patch_memory.c
 new file mode 100644
-index 0000000000000..f10b925fc98d2
+index 000000000000..f10b925fc98d
 --- /dev/null
 +++ b/drivers/kernelsu/hook/riscv64/patch_memory.c
 @@ -0,0 +1,194 @@
@@ -5147,7 +5147,7 @@ index 0000000000000..f10b925fc98d2
 +}
 diff --git a/drivers/kernelsu/hook/riscv64/syscall_hook.c b/drivers/kernelsu/hook/riscv64/syscall_hook.c
 new file mode 100644
-index 0000000000000..1eaf2cd4a7e30
+index 000000000000..1eaf2cd4a7e3
 --- /dev/null
 +++ b/drivers/kernelsu/hook/riscv64/syscall_hook.c
 @@ -0,0 +1,255 @@
@@ -5408,7 +5408,7 @@ index 0000000000000..1eaf2cd4a7e30
 +#endif /* __riscv */
 diff --git a/drivers/kernelsu/hook/riscv64/syscall_regs.h b/drivers/kernelsu/hook/riscv64/syscall_regs.h
 new file mode 100644
-index 0000000000000..fceefcd9577f7
+index 000000000000..fceefcd9577f
 --- /dev/null
 +++ b/drivers/kernelsu/hook/riscv64/syscall_regs.h
 @@ -0,0 +1,26 @@
@@ -5440,7 +5440,7 @@ index 0000000000000..fceefcd9577f7
 +#endif
 diff --git a/drivers/kernelsu/hook/setuid_hook.c b/drivers/kernelsu/hook/setuid_hook.c
 new file mode 100644
-index 0000000000000..d3f3ac49e07fa
+index 000000000000..d3f3ac49e07f
 --- /dev/null
 +++ b/drivers/kernelsu/hook/setuid_hook.c
 @@ -0,0 +1,67 @@
@@ -5513,7 +5513,7 @@ index 0000000000000..d3f3ac49e07fa
 +}
 diff --git a/drivers/kernelsu/hook/setuid_hook.h b/drivers/kernelsu/hook/setuid_hook.h
 new file mode 100644
-index 0000000000000..3a3dfea8eb8d6
+index 000000000000..3a3dfea8eb8d
 --- /dev/null
 +++ b/drivers/kernelsu/hook/setuid_hook.h
 @@ -0,0 +1,13 @@
@@ -5532,7 +5532,7 @@ index 0000000000000..3a3dfea8eb8d6
 +#endif
 diff --git a/drivers/kernelsu/hook/syscall_event_bridge.c b/drivers/kernelsu/hook/syscall_event_bridge.c
 new file mode 100644
-index 0000000000000..9d2977f167e73
+index 000000000000..9d2977f167e7
 --- /dev/null
 +++ b/drivers/kernelsu/hook/syscall_event_bridge.c
 @@ -0,0 +1,134 @@
@@ -5672,7 +5672,7 @@ index 0000000000000..9d2977f167e73
 +}
 diff --git a/drivers/kernelsu/hook/syscall_event_bridge.h b/drivers/kernelsu/hook/syscall_event_bridge.h
 new file mode 100644
-index 0000000000000..e97bbe9e4b38c
+index 000000000000..e97bbe9e4b38
 --- /dev/null
 +++ b/drivers/kernelsu/hook/syscall_event_bridge.h
 @@ -0,0 +1,14 @@
@@ -5692,7 +5692,7 @@ index 0000000000000..e97bbe9e4b38c
 +#endif // __KSU_H_SYSCALL_EVENT_BRIDGE
 diff --git a/drivers/kernelsu/hook/syscall_hook.h b/drivers/kernelsu/hook/syscall_hook.h
 new file mode 100644
-index 0000000000000..d4921bf9b988a
+index 000000000000..d4921bf9b988
 --- /dev/null
 +++ b/drivers/kernelsu/hook/syscall_hook.h
 @@ -0,0 +1,53 @@
@@ -5751,7 +5751,7 @@ index 0000000000000..d4921bf9b988a
 +#endif
 diff --git a/drivers/kernelsu/hook/syscall_hook_manager.c b/drivers/kernelsu/hook/syscall_hook_manager.c
 new file mode 100644
-index 0000000000000..c11eb9d48e751
+index 000000000000..c11eb9d48e75
 --- /dev/null
 +++ b/drivers/kernelsu/hook/syscall_hook_manager.c
 @@ -0,0 +1,185 @@
@@ -5942,7 +5942,7 @@ index 0000000000000..c11eb9d48e751
 +}
 diff --git a/drivers/kernelsu/hook/syscall_hook_manager.h b/drivers/kernelsu/hook/syscall_hook_manager.h
 new file mode 100644
-index 0000000000000..47fb05594129a
+index 000000000000..47fb05594129
 --- /dev/null
 +++ b/drivers/kernelsu/hook/syscall_hook_manager.h
 @@ -0,0 +1,10 @@
@@ -5958,7 +5958,7 @@ index 0000000000000..47fb05594129a
 +#endif
 diff --git a/drivers/kernelsu/hook/tp_marker.c b/drivers/kernelsu/hook/tp_marker.c
 new file mode 100644
-index 0000000000000..c78bbbdd930a4
+index 000000000000..c78bbbdd930a
 --- /dev/null
 +++ b/drivers/kernelsu/hook/tp_marker.c
 @@ -0,0 +1,171 @@
@@ -6135,7 +6135,7 @@ index 0000000000000..c78bbbdd930a4
 +}
 diff --git a/drivers/kernelsu/hook/tp_marker.h b/drivers/kernelsu/hook/tp_marker.h
 new file mode 100644
-index 0000000000000..c4e3691538365
+index 000000000000..c4e369153836
 --- /dev/null
 +++ b/drivers/kernelsu/hook/tp_marker.h
 @@ -0,0 +1,47 @@
@@ -6188,7 +6188,7 @@ index 0000000000000..c4e3691538365
 +#endif
 diff --git a/drivers/kernelsu/hook/x86_64/patch_memory.c b/drivers/kernelsu/hook/x86_64/patch_memory.c
 new file mode 100644
-index 0000000000000..ebc76f3aec72f
+index 000000000000..ebc76f3aec72
 --- /dev/null
 +++ b/drivers/kernelsu/hook/x86_64/patch_memory.c
 @@ -0,0 +1,202 @@
@@ -6396,7 +6396,7 @@ index 0000000000000..ebc76f3aec72f
 +#endif /* __x86_64__ */
 diff --git a/drivers/kernelsu/hook/x86_64/syscall_hook.c b/drivers/kernelsu/hook/x86_64/syscall_hook.c
 new file mode 100644
-index 0000000000000..1601efe688e5b
+index 000000000000..1601efe688e5
 --- /dev/null
 +++ b/drivers/kernelsu/hook/x86_64/syscall_hook.c
 @@ -0,0 +1,385 @@
@@ -6787,7 +6787,7 @@ index 0000000000000..1601efe688e5b
 +#endif /* __x86_64__ */
 diff --git a/drivers/kernelsu/include/arch.h b/drivers/kernelsu/include/arch.h
 new file mode 100644
-index 0000000000000..2851fa5cc0819
+index 000000000000..2851fa5cc081
 --- /dev/null
 +++ b/drivers/kernelsu/include/arch.h
 @@ -0,0 +1,104 @@
@@ -6897,7 +6897,7 @@ index 0000000000000..2851fa5cc0819
 +#endif
 diff --git a/drivers/kernelsu/include/klog.h b/drivers/kernelsu/include/klog.h
 new file mode 100644
-index 0000000000000..a934027fbeebe
+index 000000000000..a934027fbeeb
 --- /dev/null
 +++ b/drivers/kernelsu/include/klog.h
 @@ -0,0 +1,11 @@
@@ -6914,7 +6914,7 @@ index 0000000000000..a934027fbeebe
 +#endif
 diff --git a/drivers/kernelsu/include/ksu.h b/drivers/kernelsu/include/ksu.h
 new file mode 100644
-index 0000000000000..be25a826b16dc
+index 000000000000..be25a826b16d
 --- /dev/null
 +++ b/drivers/kernelsu/include/ksu.h
 @@ -0,0 +1,33 @@
@@ -6953,7 +6953,7 @@ index 0000000000000..be25a826b16dc
 +#endif
 diff --git a/drivers/kernelsu/include/uapi b/drivers/kernelsu/include/uapi
 new file mode 120000
-index 0000000000000..8fd1b18bf2b76
+index 000000000000..8fd1b18bf2b7
 --- /dev/null
 +++ b/drivers/kernelsu/include/uapi
 @@ -0,0 +1 @@
@@ -6961,7 +6961,7 @@ index 0000000000000..8fd1b18bf2b76
 \ No newline at end of file
 diff --git a/drivers/kernelsu/include/util.h b/drivers/kernelsu/include/util.h
 new file mode 100644
-index 0000000000000..fd9340018fed9
+index 000000000000..fd9340018fed
 --- /dev/null
 +++ b/drivers/kernelsu/include/util.h
 @@ -0,0 +1,83 @@
@@ -7050,7 +7050,7 @@ index 0000000000000..fd9340018fed9
 +#endif
 diff --git a/drivers/kernelsu/infra/event_queue.c b/drivers/kernelsu/infra/event_queue.c
 new file mode 100644
-index 0000000000000..7d322d753417a
+index 000000000000..7d322d753417
 --- /dev/null
 +++ b/drivers/kernelsu/infra/event_queue.c
 @@ -0,0 +1,407 @@
@@ -7463,7 +7463,7 @@ index 0000000000000..7d322d753417a
 +}
 diff --git a/drivers/kernelsu/infra/event_queue.h b/drivers/kernelsu/infra/event_queue.h
 new file mode 100644
-index 0000000000000..b12f8c3ef05f1
+index 000000000000..b12f8c3ef05f
 --- /dev/null
 +++ b/drivers/kernelsu/infra/event_queue.h
 @@ -0,0 +1,63 @@
@@ -7532,7 +7532,7 @@ index 0000000000000..b12f8c3ef05f1
 +#endif // KSU_EVENT_QUEUE_H
 diff --git a/drivers/kernelsu/infra/file_wrapper.c b/drivers/kernelsu/infra/file_wrapper.c
 new file mode 100644
-index 0000000000000..7372df02153fd
+index 000000000000..7372df02153f
 --- /dev/null
 +++ b/drivers/kernelsu/infra/file_wrapper.c
 @@ -0,0 +1,593 @@
@@ -8131,7 +8131,7 @@ index 0000000000000..7372df02153fd
 +}
 diff --git a/drivers/kernelsu/infra/file_wrapper.h b/drivers/kernelsu/infra/file_wrapper.h
 new file mode 100644
-index 0000000000000..faae4dded301b
+index 000000000000..faae4dded301
 --- /dev/null
 +++ b/drivers/kernelsu/infra/file_wrapper.h
 @@ -0,0 +1,10 @@
@@ -8147,7 +8147,7 @@ index 0000000000000..faae4dded301b
 +#endif // KSU_FILE_WRAPPER_H
 diff --git a/drivers/kernelsu/infra/seccomp_cache.c b/drivers/kernelsu/infra/seccomp_cache.c
 new file mode 100644
-index 0000000000000..a9d2b634c4464
+index 000000000000..a9d2b634c446
 --- /dev/null
 +++ b/drivers/kernelsu/infra/seccomp_cache.c
 @@ -0,0 +1,65 @@
@@ -8218,7 +8218,7 @@ index 0000000000000..a9d2b634c4464
 +}
 diff --git a/drivers/kernelsu/infra/seccomp_cache.h b/drivers/kernelsu/infra/seccomp_cache.h
 new file mode 100644
-index 0000000000000..270381d94338d
+index 000000000000..270381d94338
 --- /dev/null
 +++ b/drivers/kernelsu/infra/seccomp_cache.h
 @@ -0,0 +1,10 @@
@@ -8234,7 +8234,7 @@ index 0000000000000..270381d94338d
 +#endif
 diff --git a/drivers/kernelsu/infra/su_mount_ns.c b/drivers/kernelsu/infra/su_mount_ns.c
 new file mode 100644
-index 0000000000000..1b1ab1df551bd
+index 000000000000..1b1ab1df551b
 --- /dev/null
 +++ b/drivers/kernelsu/infra/su_mount_ns.c
 @@ -0,0 +1,156 @@
@@ -8396,7 +8396,7 @@ index 0000000000000..1b1ab1df551bd
 +}
 diff --git a/drivers/kernelsu/infra/su_mount_ns.h b/drivers/kernelsu/infra/su_mount_ns.h
 new file mode 100644
-index 0000000000000..2411e6190c713
+index 000000000000..2411e6190c71
 --- /dev/null
 +++ b/drivers/kernelsu/infra/su_mount_ns.h
 @@ -0,0 +1,17 @@
@@ -8419,7 +8419,7 @@ index 0000000000000..2411e6190c713
 +#endif
 diff --git a/drivers/kernelsu/infra/symbol_resolver.c b/drivers/kernelsu/infra/symbol_resolver.c
 new file mode 100644
-index 0000000000000..f9576695972b0
+index 000000000000..f9576695972b
 --- /dev/null
 +++ b/drivers/kernelsu/infra/symbol_resolver.c
 @@ -0,0 +1,189 @@
@@ -8614,7 +8614,7 @@ index 0000000000000..f9576695972b0
 +}
 diff --git a/drivers/kernelsu/infra/symbol_resolver.h b/drivers/kernelsu/infra/symbol_resolver.h
 new file mode 100644
-index 0000000000000..8ce4ef1e2f436
+index 000000000000..8ce4ef1e2f43
 --- /dev/null
 +++ b/drivers/kernelsu/infra/symbol_resolver.h
 @@ -0,0 +1,8 @@
@@ -8628,7 +8628,7 @@ index 0000000000000..8ce4ef1e2f436
 +#endif
 diff --git a/drivers/kernelsu/manager/apk_sign.c b/drivers/kernelsu/manager/apk_sign.c
 new file mode 100644
-index 0000000000000..1a2b802c31a56
+index 000000000000..1a2b802c31a5
 --- /dev/null
 +++ b/drivers/kernelsu/manager/apk_sign.c
 @@ -0,0 +1,361 @@
@@ -8995,7 +8995,7 @@ index 0000000000000..1a2b802c31a56
 +}
 diff --git a/drivers/kernelsu/manager/apk_sign.h b/drivers/kernelsu/manager/apk_sign.h
 new file mode 100644
-index 0000000000000..d3a44bd207c25
+index 000000000000..d3a44bd207c2
 --- /dev/null
 +++ b/drivers/kernelsu/manager/apk_sign.h
 @@ -0,0 +1,9 @@
@@ -9010,7 +9010,7 @@ index 0000000000000..d3a44bd207c25
 +#endif
 diff --git a/drivers/kernelsu/manager/manager_identity.h b/drivers/kernelsu/manager/manager_identity.h
 new file mode 100644
-index 0000000000000..1268f443aa285
+index 000000000000..1268f443aa28
 --- /dev/null
 +++ b/drivers/kernelsu/manager/manager_identity.h
 @@ -0,0 +1,73 @@
@@ -9089,7 +9089,7 @@ index 0000000000000..1268f443aa285
 +#endif // __KSU_H_MANAGER_IDENTITY
 diff --git a/drivers/kernelsu/manager/manager_observer.h b/drivers/kernelsu/manager/manager_observer.h
 new file mode 100644
-index 0000000000000..03f3b12787d99
+index 000000000000..03f3b12787d9
 --- /dev/null
 +++ b/drivers/kernelsu/manager/manager_observer.h
 @@ -0,0 +1,18 @@
@@ -9113,7 +9113,7 @@ index 0000000000000..03f3b12787d99
 +#endif // __KSU_H_MANAGER_OBSERVER
 diff --git a/drivers/kernelsu/manager/pkg_observer.c b/drivers/kernelsu/manager/pkg_observer.c
 new file mode 100644
-index 0000000000000..512b99296fead
+index 000000000000..512b99296fea
 --- /dev/null
 +++ b/drivers/kernelsu/manager/pkg_observer.c
 @@ -0,0 +1,124 @@
@@ -9244,7 +9244,7 @@ index 0000000000000..512b99296fead
 \ No newline at end of file
 diff --git a/drivers/kernelsu/manager/throne_tracker.c b/drivers/kernelsu/manager/throne_tracker.c
 new file mode 100644
-index 0000000000000..cca64c8ccded1
+index 000000000000..cca64c8ccded
 --- /dev/null
 +++ b/drivers/kernelsu/manager/throne_tracker.c
 @@ -0,0 +1,365 @@
@@ -9615,7 +9615,7 @@ index 0000000000000..cca64c8ccded1
 +}
 diff --git a/drivers/kernelsu/manager/throne_tracker.h b/drivers/kernelsu/manager/throne_tracker.h
 new file mode 100644
-index 0000000000000..3ca346c12f284
+index 000000000000..3ca346c12f28
 --- /dev/null
 +++ b/drivers/kernelsu/manager/throne_tracker.h
 @@ -0,0 +1,26 @@
@@ -9647,7 +9647,7 @@ index 0000000000000..3ca346c12f284
 +#endif
 diff --git a/drivers/kernelsu/policy/allowlist.c b/drivers/kernelsu/policy/allowlist.c
 new file mode 100644
-index 0000000000000..879d58b4005a9
+index 000000000000..879d58b4005a
 --- /dev/null
 +++ b/drivers/kernelsu/policy/allowlist.c
 @@ -0,0 +1,628 @@
@@ -10281,7 +10281,7 @@ index 0000000000000..879d58b4005a9
 +}
 diff --git a/drivers/kernelsu/policy/allowlist.h b/drivers/kernelsu/policy/allowlist.h
 new file mode 100644
-index 0000000000000..bef22f31c9f1c
+index 000000000000..bef22f31c9f1
 --- /dev/null
 +++ b/drivers/kernelsu/policy/allowlist.h
 @@ -0,0 +1,58 @@
@@ -10345,7 +10345,7 @@ index 0000000000000..bef22f31c9f1c
 +#endif
 diff --git a/drivers/kernelsu/policy/app_profile.c b/drivers/kernelsu/policy/app_profile.c
 new file mode 100644
-index 0000000000000..10d032620b368
+index 000000000000..10d032620b36
 --- /dev/null
 +++ b/drivers/kernelsu/policy/app_profile.c
 @@ -0,0 +1,255 @@
@@ -10606,7 +10606,7 @@ index 0000000000000..10d032620b368
 +}
 diff --git a/drivers/kernelsu/policy/app_profile.h b/drivers/kernelsu/policy/app_profile.h
 new file mode 100644
-index 0000000000000..0e223df73d4e3
+index 000000000000..0e223df73d4e
 --- /dev/null
 +++ b/drivers/kernelsu/policy/app_profile.h
 @@ -0,0 +1,16 @@
@@ -10628,7 +10628,7 @@ index 0000000000000..0e223df73d4e3
 +#endif
 diff --git a/drivers/kernelsu/policy/feature.c b/drivers/kernelsu/policy/feature.c
 new file mode 100644
-index 0000000000000..7c062f5833c62
+index 000000000000..7c062f5833c6
 --- /dev/null
 +++ b/drivers/kernelsu/policy/feature.c
 @@ -0,0 +1,172 @@
@@ -10806,7 +10806,7 @@ index 0000000000000..7c062f5833c62
 +}
 diff --git a/drivers/kernelsu/policy/feature.h b/drivers/kernelsu/policy/feature.h
 new file mode 100644
-index 0000000000000..80e3a9d5dc39a
+index 000000000000..80e3a9d5dc39
 --- /dev/null
 +++ b/drivers/kernelsu/policy/feature.h
 @@ -0,0 +1,29 @@
@@ -10841,7 +10841,7 @@ index 0000000000000..80e3a9d5dc39a
 +#endif // __KSU_H_FEATURE
 diff --git a/drivers/kernelsu/runtime/boot_event.c b/drivers/kernelsu/runtime/boot_event.c
 new file mode 100644
-index 0000000000000..7fcb1d9dc764d
+index 000000000000..7fcb1d9dc764
 --- /dev/null
 +++ b/drivers/kernelsu/runtime/boot_event.c
 @@ -0,0 +1,71 @@
@@ -10918,7 +10918,7 @@ index 0000000000000..7fcb1d9dc764d
 +}
 diff --git a/drivers/kernelsu/runtime/ksud.h b/drivers/kernelsu/runtime/ksud.h
 new file mode 100644
-index 0000000000000..09384deff44cf
+index 000000000000..09384deff44c
 --- /dev/null
 +++ b/drivers/kernelsu/runtime/ksud.h
 @@ -0,0 +1,15 @@
@@ -10939,7 +10939,7 @@ index 0000000000000..09384deff44cf
 +#endif
 diff --git a/drivers/kernelsu/runtime/ksud_boot.h b/drivers/kernelsu/runtime/ksud_boot.h
 new file mode 100644
-index 0000000000000..c12c520aedfb8
+index 000000000000..c12c520aedfb
 --- /dev/null
 +++ b/drivers/kernelsu/runtime/ksud_boot.h
 @@ -0,0 +1,17 @@
@@ -10962,7 +10962,7 @@ index 0000000000000..c12c520aedfb8
 +#endif // __KSU_H_KSUD_BOOT
 diff --git a/drivers/kernelsu/runtime/ksud_integration.c b/drivers/kernelsu/runtime/ksud_integration.c
 new file mode 100644
-index 0000000000000..6ee9b39d4224c
+index 000000000000..6ee9b39d4224
 --- /dev/null
 +++ b/drivers/kernelsu/runtime/ksud_integration.c
 @@ -0,0 +1,673 @@
@@ -11641,7 +11641,7 @@ index 0000000000000..6ee9b39d4224c
 +}
 diff --git a/drivers/kernelsu/selinux/rules.c b/drivers/kernelsu/selinux/rules.c
 new file mode 100644
-index 0000000000000..768b9a261a769
+index 000000000000..768b9a261a76
 --- /dev/null
 +++ b/drivers/kernelsu/selinux/rules.c
 @@ -0,0 +1,534 @@
@@ -12181,7 +12181,7 @@ index 0000000000000..768b9a261a769
 +}
 diff --git a/drivers/kernelsu/selinux/selinux.c b/drivers/kernelsu/selinux/selinux.c
 new file mode 100644
-index 0000000000000..7bc6d6d0dd3da
+index 000000000000..7bc6d6d0dd3d
 --- /dev/null
 +++ b/drivers/kernelsu/selinux/selinux.c
 @@ -0,0 +1,222 @@
@@ -12409,7 +12409,7 @@ index 0000000000000..7bc6d6d0dd3da
 +}
 diff --git a/drivers/kernelsu/selinux/selinux.h b/drivers/kernelsu/selinux/selinux.h
 new file mode 100644
-index 0000000000000..a17ed226bbe9f
+index 000000000000..a17ed226bbe9
 --- /dev/null
 +++ b/drivers/kernelsu/selinux/selinux.h
 @@ -0,0 +1,42 @@
@@ -12457,7 +12457,7 @@ index 0000000000000..a17ed226bbe9f
 +#endif
 diff --git a/drivers/kernelsu/selinux/sepolicy.c b/drivers/kernelsu/selinux/sepolicy.c
 new file mode 100644
-index 0000000000000..c16f4e69a7674
+index 000000000000..c16f4e69a767
 --- /dev/null
 +++ b/drivers/kernelsu/selinux/sepolicy.c
 @@ -0,0 +1,981 @@
@@ -13444,7 +13444,7 @@ index 0000000000000..c16f4e69a7674
 +}
 diff --git a/drivers/kernelsu/selinux/sepolicy.h b/drivers/kernelsu/selinux/sepolicy.h
 new file mode 100644
-index 0000000000000..ed85b93d12972
+index 000000000000..ed85b93d1297
 --- /dev/null
 +++ b/drivers/kernelsu/selinux/sepolicy.h
 @@ -0,0 +1,40 @@
@@ -13490,7 +13490,7 @@ index 0000000000000..ed85b93d12972
 +#endif
 diff --git a/drivers/kernelsu/setup.sh b/drivers/kernelsu/setup.sh
 new file mode 100755
-index 0000000000000..e688dbaf3ae5b
+index 000000000000..e688dbaf3ae5
 --- /dev/null
 +++ b/drivers/kernelsu/setup.sh
 @@ -0,0 +1,75 @@
@@ -13571,7 +13571,7 @@ index 0000000000000..e688dbaf3ae5b
 +fi
 diff --git a/drivers/kernelsu/sulog/event.c b/drivers/kernelsu/sulog/event.c
 new file mode 100644
-index 0000000000000..51d6fa8456213
+index 000000000000..51d6fa845621
 --- /dev/null
 +++ b/drivers/kernelsu/sulog/event.c
 @@ -0,0 +1,335 @@
@@ -13912,7 +13912,7 @@ index 0000000000000..51d6fa8456213
 +}
 diff --git a/drivers/kernelsu/sulog/event.h b/drivers/kernelsu/sulog/event.h
 new file mode 100644
-index 0000000000000..635ec01cf4209
+index 000000000000..635ec01cf420
 --- /dev/null
 +++ b/drivers/kernelsu/sulog/event.h
 @@ -0,0 +1,24 @@
@@ -13942,7 +13942,7 @@ index 0000000000000..635ec01cf4209
 +#endif
 diff --git a/drivers/kernelsu/sulog/fd.c b/drivers/kernelsu/sulog/fd.c
 new file mode 100644
-index 0000000000000..7c8698b692926
+index 000000000000..7c8698b69292
 --- /dev/null
 +++ b/drivers/kernelsu/sulog/fd.c
 @@ -0,0 +1,96 @@
@@ -14044,7 +14044,7 @@ index 0000000000000..7c8698b692926
 +}
 diff --git a/drivers/kernelsu/sulog/fd.h b/drivers/kernelsu/sulog/fd.h
 new file mode 100644
-index 0000000000000..6a117fedc0a95
+index 000000000000..6a117fedc0a9
 --- /dev/null
 +++ b/drivers/kernelsu/sulog/fd.h
 @@ -0,0 +1,8 @@
@@ -14058,7 +14058,7 @@ index 0000000000000..6a117fedc0a95
 +#endif
 diff --git a/drivers/kernelsu/supercall/dispatch.c b/drivers/kernelsu/supercall/dispatch.c
 new file mode 100644
-index 0000000000000..de184e109c649
+index 000000000000..de184e109c64
 --- /dev/null
 +++ b/drivers/kernelsu/supercall/dispatch.c
 @@ -0,0 +1,901 @@
@@ -14965,7 +14965,7 @@ index 0000000000000..de184e109c649
 +}
 diff --git a/drivers/kernelsu/supercall/internal.h b/drivers/kernelsu/supercall/internal.h
 new file mode 100644
-index 0000000000000..ce62e9f806234
+index 000000000000..ce62e9f80623
 --- /dev/null
 +++ b/drivers/kernelsu/supercall/internal.h
 @@ -0,0 +1,18 @@
@@ -14989,7 +14989,7 @@ index 0000000000000..ce62e9f806234
 +#endif // __KSU_H_SUPERCALL_INTERNAL
 diff --git a/drivers/kernelsu/supercall/perm.c b/drivers/kernelsu/supercall/perm.c
 new file mode 100644
-index 0000000000000..974b5b4ec6a26
+index 000000000000..974b5b4ec6a2
 --- /dev/null
 +++ b/drivers/kernelsu/supercall/perm.c
 @@ -0,0 +1,30 @@
@@ -15025,7 +15025,7 @@ index 0000000000000..974b5b4ec6a26
 +}
 diff --git a/drivers/kernelsu/supercall/supercall.c b/drivers/kernelsu/supercall/supercall.c
 new file mode 100644
-index 0000000000000..6db2649565895
+index 000000000000..6db264956589
 --- /dev/null
 +++ b/drivers/kernelsu/supercall/supercall.c
 @@ -0,0 +1,165 @@
@@ -15196,7 +15196,7 @@ index 0000000000000..6db2649565895
 +}
 diff --git a/drivers/kernelsu/supercall/supercall.h b/drivers/kernelsu/supercall/supercall.h
 new file mode 100644
-index 0000000000000..4728b17a1a6d9
+index 000000000000..4728b17a1a6d
 --- /dev/null
 +++ b/drivers/kernelsu/supercall/supercall.h
 @@ -0,0 +1,29 @@
@@ -15231,7 +15231,7 @@ index 0000000000000..4728b17a1a6d9
 +#endif // __KSU_H_SUPERCALL
 diff --git a/drivers/kernelsu/tools/check_symbol.c b/drivers/kernelsu/tools/check_symbol.c
 new file mode 100644
-index 0000000000000..e213dc15efb46
+index 000000000000..e213dc15efb4
 --- /dev/null
 +++ b/drivers/kernelsu/tools/check_symbol.c
 @@ -0,0 +1,188 @@
@@ -15424,7 +15424,7 @@ index 0000000000000..e213dc15efb46
 +    return has_error ? 1 : 0;
 +}
 diff --git a/nixos_gki.fragment b/nixos_gki.fragment
-index 5fd000de472f1..866c3401eca6c 100644
+index 3b2f34df6b28..f60c7ba51f9c 100644
 --- a/nixos_gki.fragment
 +++ b/nixos_gki.fragment
 @@ -107,3 +107,6 @@ CONFIG_CAN_ETAS_ES58X=m

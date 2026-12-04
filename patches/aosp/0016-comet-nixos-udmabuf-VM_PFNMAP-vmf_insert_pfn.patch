@@ -1,7 +1,13 @@
+From 0a542c480ecec007d14a7da945b157037916e70b Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
-Subject: [PATCH] comet-nixos: udmabuf: VM_PFNMAP + vmf_insert_pfn 化
- (upstream 7d79cd784470 "udmabuf: use vmf_insert_pfn and VM_PFNMAP for
- handling mmap" の 6.1 backport)
+Date: Fri, 4 Dec 2026 09:09:54 +0900
+Subject: [PATCH 16/16] =?UTF-8?q?comet-nixos:=20udmabuf:=20VM=5FPFNMAP=20+?=
+ =?UTF-8?q?=20vmf=5Finsert=5Fpfn=20=E5=8C=96=20(upstream=207d79cd784470=20?=
+ =?UTF-8?q?"udmabuf:=20use=20vmf=5Finsert=5Fpfn=20and=20VM=5FPFNMAP=20for?=
+ =?UTF-8?q?=20handling=20mmap"=20=E3=81=AE=206.1=20backport)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 Ghostty (GTK4-X11 + Mesa llvmpipe) が /dev/udmabuf を mmap するたびに
 dma_buf_mmap_internal の WARN (VM_SPECIAL 未設定) が出て、アプリ終了時に
@@ -30,12 +36,15 @@ udmabuf の refcount が干渉しなくなる。WARN も消える。
 Link: https://github.com/torvalds/linux/commit/7d79cd7844709b7c7f38f1dc5b6b91ea8e8b7b16
 Upstream-Status: Backport (v6.11)
 Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ drivers/dma-buf/udmabuf.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/dma-buf/udmabuf.c b/drivers/dma-buf/udmabuf.c
-index 97e0ea90e..bc3f2f4fe 100644
+index 3ba357451074..9854bcd4f4ce 100644
 --- a/drivers/dma-buf/udmabuf.c
 +++ b/drivers/dma-buf/udmabuf.c
-@@ -33,12 +33,13 @@ static vm_fault_t udmabuf_vm_fault(struct vm_fault *vmf)
+@@ -34,12 +34,13 @@ static vm_fault_t udmabuf_vm_fault(struct vm_fault *vmf)
  	struct vm_area_struct *vma = vmf->vma;
  	struct udmabuf *ubuf = vma->vm_private_data;
  	pgoff_t pgoff = vmf->pgoff;
@@ -52,7 +61,7 @@ index 97e0ea90e..bc3f2f4fe 100644
  }
  
  static const struct vm_operations_struct udmabuf_vm_ops = {
-@@ -54,6 +55,7 @@ static int mmap_udmabuf(struct dma_buf *buf, struct vm_area_struct *vma)
+@@ -55,6 +56,7 @@ static int mmap_udmabuf(struct dma_buf *buf, struct vm_area_struct *vma)
  
  	vma->vm_ops = &udmabuf_vm_ops;
  	vma->vm_private_data = ubuf;
@@ -60,3 +69,6 @@ index 97e0ea90e..bc3f2f4fe 100644
  	return 0;
  }
  
+-- 
+2.54.0
+

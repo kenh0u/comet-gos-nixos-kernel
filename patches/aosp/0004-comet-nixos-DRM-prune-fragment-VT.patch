@@ -1,7 +1,7 @@
-From 76945fc1217ca5edd318119d2ef4c7d696fabc06 Mon Sep 17 00:00:00 2001
+From c82eb5c77729270dabd26649cb27749322c7372b Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Sep 2026 00:04:16 +0900
-Subject: [PATCH 04/12] =?UTF-8?q?comet-nixos:=20DRM=20=E3=83=A2=E3=83=BC?=
+Subject: [PATCH 04/16] =?UTF-8?q?comet-nixos:=20DRM=20=E3=83=A2=E3=83=BC?=
  =?UTF-8?q?=E3=83=89=20prune=20=E3=81=AE=E5=B8=B8=E6=99=82=E3=83=AD?=
  =?UTF-8?q?=E3=82=B0=E5=8C=96=20+=20fragment=20=E3=81=AB=20VT=20=E8=BF=BD?=
  =?UTF-8?q?=E8=A8=98?=
@@ -22,7 +22,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  3 files changed, 100 insertions(+), 7 deletions(-)
 
 diff --git a/drivers/gpu/drm/drm_modes.c b/drivers/gpu/drm/drm_modes.c
-index 950d2e677e7c3..d318ced0b01bf 100644
+index 950d2e677e7c..d318ced0b01b 100644
 --- a/drivers/gpu/drm/drm_modes.c
 +++ b/drivers/gpu/drm/drm_modes.c
 @@ -1339,9 +1339,11 @@ void drm_mode_prune_invalid(struct drm_device *dev,
@@ -41,7 +41,7 @@ index 950d2e677e7c3..d318ced0b01bf 100644
  			drm_mode_destroy(dev, mode);
  		}
 diff --git a/drivers/gpu/drm/drm_probe_helper.c b/drivers/gpu/drm/drm_probe_helper.c
-index 0e5eadc6d44de..40ca1e1108f73 100644
+index 0e5eadc6d44d..40ca1e1108f7 100644
 --- a/drivers/gpu/drm/drm_probe_helper.c
 +++ b/drivers/gpu/drm/drm_probe_helper.c
 @@ -67,6 +67,31 @@
@@ -205,7 +205,7 @@ index 0e5eadc6d44de..40ca1e1108f73 100644
  			   connector->status == connector_status_unknown)) {
  		count = drm_add_modes_noedid(connector, 1024, 768);
 diff --git a/nixos_gki.fragment b/nixos_gki.fragment
-index 2528852a74cdf..5fd000de472f1 100644
+index 9459ed94feab..3b2f34df6b28 100644
 --- a/nixos_gki.fragment
 +++ b/nixos_gki.fragment
 @@ -16,6 +16,15 @@ CONFIG_PID_NS=y

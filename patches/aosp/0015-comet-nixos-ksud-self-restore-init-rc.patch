@@ -1,5 +1,13 @@
+From 7bf6f1d9369c799801d3da60dc777e93f5ee52b6 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
-Subject: [PATCH] comet-nixos: ksud の自己復旧を init.rc フックに追加 (userdata wipe 対応)
+Date: Fri, 4 Dec 2026 09:09:54 +0900
+Subject: [PATCH 15/16] =?UTF-8?q?comet-nixos:=20ksud=20=E3=81=AE=E8=87=AA?=
+ =?UTF-8?q?=E5=B7=B1=E5=BE=A9=E6=97=A7=E3=82=92=20init.rc=20=E3=83=95?=
+ =?UTF-8?q?=E3=83=83=E3=82=AF=E3=81=AB=E8=BF=BD=E5=8A=A0=20(userdata=20wip?=
+ =?UTF-8?q?e=20=E5=AF=BE=E5=BF=9C)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 カーネルが注入する KERNEL_SU_RC (on post-fs-data) の先頭に、
 /system/bin/ksud (OS 側で cc_prebuilt_binary として system に同梱) から
@@ -26,9 +34,12 @@ OS 側には ksud バイナリを /system/bin/ksud として PRODUCT_PACKAGES �
 含める必要がある (system の file_contexts 既定 system_file のまま)。
 
 Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ drivers/kernelsu/runtime/ksud_integration.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
 
 diff --git a/drivers/kernelsu/runtime/ksud_integration.c b/drivers/kernelsu/runtime/ksud_integration.c
-index 5bf84cb..0c85574 100644
+index 5bf84cb66fdb..53f437498228 100644
 --- a/drivers/kernelsu/runtime/ksud_integration.c
 +++ b/drivers/kernelsu/runtime/ksud_integration.c
 @@ -34,6 +34,12 @@ static const char KERNEL_SU_RC[] =
@@ -44,3 +55,6 @@ index 5bf84cb..0c85574 100644
      // We should wait for the post-fs-data finish
      "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KSUD_PATH " post-fs-data\n"
      "\n"
+-- 
+2.54.0
+

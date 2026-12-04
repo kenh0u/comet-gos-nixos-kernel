@@ -1,7 +1,7 @@
-From 5e36f178f1b15ba0ef9cb4d34340cf04d0e10e9a Mon Sep 17 00:00:00 2001
+From cf8251c7fd157381cb0f191adcd4974557db6e36 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Mon, 5 Oct 2026 02:38:16 +0900
-Subject: [PATCH 11/12] =?UTF-8?q?comet-nixos:=20irq=20affinity=5Fhint=20?=
+Subject: [PATCH 11/16] =?UTF-8?q?comet-nixos:=20irq=20affinity=5Fhint=20?=
  =?UTF-8?q?=E3=81=AE=E8=AA=AD=E3=81=BF=E5=87=BA=E3=81=97=E3=82=92=20fault-?=
  =?UTF-8?q?tolerant=20=E3=81=AB(panic=20=E5=AF=BE=E7=AD=96)?=
 MIME-Version: 1.0
@@ -22,7 +22,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 22 insertions(+), 2 deletions(-)
 
 diff --git a/kernel/irq/proc.c b/kernel/irq/proc.c
-index 623b8136e9af3..52148bd2278ed 100644
+index 623b8136e9af..e9deff12e261 100644
 --- a/kernel/irq/proc.c
 +++ b/kernel/irq/proc.c
 @@ -12,6 +12,7 @@

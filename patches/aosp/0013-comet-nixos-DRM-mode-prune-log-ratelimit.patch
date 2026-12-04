@@ -1,5 +1,11 @@
+From a1e67727af37de1a37480b89ec8ca2d03d0f9118 Mon Sep 17 00:00:00 2001
 From: kenh0u <kenh0u@users.noreply.github.com>
-Subject: [PATCH] comet-nixos: DRM mode prune ログの ratelimit 化
+Date: Fri, 4 Dec 2026 09:09:53 +0900
+Subject: [PATCH 13/16] =?UTF-8?q?comet-nixos:=20DRM=20mode=20prune=20?=
+ =?UTF-8?q?=E3=83=AD=E3=82=B0=E3=81=AE=20ratelimit=20=E5=8C=96?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 0004 で追加した [cn-mode] 系 pr_info は connector x mode x 検証周期ごとに
 出るため、hotplug polling 動作中や mode set 失敗ループで dmesg が埋まる。
@@ -10,10 +16,15 @@ filemap 側(bf56569)と同じく ratelimit(60s あたり 10 件)で連打を捨�
 - drivers/gpu/drm/drm_modes.c: prune された mode の記録
 - drivers/gpu/drm/drm_probe_helper.c: encoder/bridge/crtc 拒否の記録
 ---
-diff -uprN b/drivers/gpu/drm/drm_modes.c a/drivers/gpu/drm/drm_modes.c
---- a/drivers/gpu/drm/drm_modes.c	2026-11-18 20:35:52.949563625 +0900
-+++ b/drivers/gpu/drm/drm_modes.c	2026-11-18 20:36:06.651751184 +0900
-@@ -1340,10 +1340,15 @@ void drm_mode_prune_invalid(struct drm_d
+ drivers/gpu/drm/drm_modes.c        | 13 ++++++++----
+ drivers/gpu/drm/drm_probe_helper.c | 32 +++++++++++++++++++-----------
+ 2 files changed, 29 insertions(+), 16 deletions(-)
+
+diff --git a/drivers/gpu/drm/drm_modes.c b/drivers/gpu/drm/drm_modes.c
+index d318ced0b01b..bf2477fdd0d0 100644
+--- a/drivers/gpu/drm/drm_modes.c
++++ b/drivers/gpu/drm/drm_modes.c
+@@ -1340,10 +1340,15 @@ void drm_mode_prune_invalid(struct drm_device *dev,
  			if (verbose) {
  				drm_mode_debug_printmodeline(mode);
  				/* comet-nixos: prune されたモードを常時記録
@@ -33,9 +44,10 @@ diff -uprN b/drivers/gpu/drm/drm_modes.c a/drivers/gpu/drm/drm_modes.c
  			}
  			drm_mode_destroy(dev, mode);
  		}
-diff -uprN b/drivers/gpu/drm/drm_probe_helper.c a/drivers/gpu/drm/drm_probe_helper.c
---- a/drivers/gpu/drm/drm_probe_helper.c	2026-11-18 20:35:52.949563625 +0900
-+++ b/drivers/gpu/drm/drm_probe_helper.c	2026-11-18 20:36:27.579865085 +0900
+diff --git a/drivers/gpu/drm/drm_probe_helper.c b/drivers/gpu/drm/drm_probe_helper.c
+index 40ca1e1108f7..4660723836df 100644
+--- a/drivers/gpu/drm/drm_probe_helper.c
++++ b/drivers/gpu/drm/drm_probe_helper.c
 @@ -67,6 +67,10 @@
  static bool drm_kms_helper_poll = true;
  module_param_named(poll, drm_kms_helper_poll, bool, 0600);
@@ -47,7 +59,7 @@ diff -uprN b/drivers/gpu/drm/drm_probe_helper.c a/drivers/gpu/drm/drm_probe_help
  /* comet-nixos: cn_status_name() はヘッダ公開されていないため
   * 計測ログ用の簡易変換をローカルに用意する */
  static const char *cn_status_name(enum drm_mode_status status)
-@@ -138,9 +142,10 @@ drm_mode_validate_pipeline(struct drm_di
+@@ -138,9 +142,10 @@ drm_mode_validate_pipeline(struct drm_display_mode *mode,
  			 * reject the mode then, at exit, ret will not be
  			 * MODE_OK. */
  			/* comet-nixos: encoder 側の拒否を記録 */
@@ -61,7 +73,7 @@ diff -uprN b/drivers/gpu/drm/drm_probe_helper.c a/drivers/gpu/drm/drm_probe_help
  			continue;
  		}
  
-@@ -152,10 +157,11 @@ drm_mode_validate_pipeline(struct drm_di
+@@ -152,10 +157,11 @@ drm_mode_validate_pipeline(struct drm_display_mode *mode,
  			/* There is also no point in continuing for crtc check
  			 * here. */
  			/* comet-nixos: bridge 側の拒否を記録(bridge 無しは OK) */
@@ -77,7 +89,7 @@ diff -uprN b/drivers/gpu/drm/drm_probe_helper.c a/drivers/gpu/drm/drm_probe_help
  			continue;
  		}
  
-@@ -171,17 +177,19 @@ drm_mode_validate_pipeline(struct drm_di
+@@ -171,17 +177,19 @@ drm_mode_validate_pipeline(struct drm_display_mode *mode,
  				return 0;
  			}
  			/* comet-nixos: crtc 側の拒否を記録 */
@@ -102,6 +114,6 @@ diff -uprN b/drivers/gpu/drm/drm_probe_helper.c a/drivers/gpu/drm/drm_probe_help
  
  	return 0;
  }
-
 -- 
 2.54.0
+

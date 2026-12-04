@@ -1,7 +1,7 @@
-From 69607c9404102cc5de8350df467991c528c589b7 Mon Sep 17 00:00:00 2001
+From 48eccd5e56c765b851e4290688cf835c33e2e468 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Wed, 23 Sep 2026 23:23:35 +0900
-Subject: [PATCH 03/12] =?UTF-8?q?comet-nixos:=20USB=20=E3=83=87=E3=83=90?=
+Subject: [PATCH 03/16] =?UTF-8?q?comet-nixos:=20USB=20=E3=83=87=E3=83=90?=
  =?UTF-8?q?=E3=82=A4=E3=82=B9=E3=83=89=E3=83=A9=E3=82=A4=E3=83=90=E3=82=92?=
  =?UTF-8?q?=20=3Dm=20=E3=81=A7=E7=B6=B2=E7=BE=85(NixOS/Ubuntu=20=E5=9F=BA?=
  =?UTF-8?q?=E6=BA=96)?=
@@ -22,7 +22,7 @@ GKI 既定では無効のドライバを =m 化して system_dlkm に載せる�
  2 files changed, 158 insertions(+), 7 deletions(-)
 
 diff --git a/modules.bzl b/modules.bzl
-index 52d92225aab4c..79f9858575349 100644
+index 498783b36b7a..ad62f7d747ec 100644
 --- a/modules.bzl
 +++ b/modules.bzl
 @@ -7,16 +7,28 @@ This module contains a full list of kernel modules
@@ -138,7 +138,7 @@ index 52d92225aab4c..79f9858575349 100644
      "net/ieee802154/ieee802154.ko",
      "net/ieee802154/ieee802154_socket.ko",
 diff --git a/nixos_gki.fragment b/nixos_gki.fragment
-index bb2e0ea35a4af..2528852a74cdf 100644
+index 4693531bb28f..9459ed94feab 100644
 --- a/nixos_gki.fragment
 +++ b/nixos_gki.fragment
 @@ -1,14 +1,100 @@

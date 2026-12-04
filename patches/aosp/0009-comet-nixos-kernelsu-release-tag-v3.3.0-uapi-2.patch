@@ -1,7 +1,7 @@
-From 83a05fcf159683a46b3086bd0b44bb5c3818ea8c Mon Sep 17 00:00:00 2001
+From 1608ced0856a61ed674a78cde1a3946d81a3321d Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Tue, 29 Sep 2026 18:33:28 +0900
-Subject: [PATCH 09/12] =?UTF-8?q?comet-nixos:=20kernelsu=20=E3=82=92?=
+Subject: [PATCH 09/16] =?UTF-8?q?comet-nixos:=20kernelsu=20=E3=82=92?=
  =?UTF-8?q?=E5=85=AC=E5=BC=8F=20release=20tag=20v3.3.0=20=E3=81=AB?=
  =?UTF-8?q?=E6=8F=83=E3=81=88=E3=82=8B(uapi=202)?=
 MIME-Version: 1.0
@@ -65,7 +65,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  delete mode 100644 drivers/kernelsu/hook/riscv64/syscall_regs.h
 
 diff --git a/drivers/kernelsu/Kbuild b/drivers/kernelsu/Kbuild
-index 208f7591f4044..7f0920adda799 100644
+index 208f7591f404..7f0920adda79 100644
 --- a/drivers/kernelsu/Kbuild
 +++ b/drivers/kernelsu/Kbuild
 @@ -15,9 +15,6 @@ kernelsu-objs += hook/arm64/syscall_hook.o
@@ -111,7 +111,7 @@ index 208f7591f4044..7f0920adda799 100644
  endif
  
 diff --git a/drivers/kernelsu/core/init.c b/drivers/kernelsu/core/init.c
-index d1b37901e7b4c..e9cd1023a0b4e 100644
+index d1b37901e7b4..e9cd1023a0b4 100644
 --- a/drivers/kernelsu/core/init.c
 +++ b/drivers/kernelsu/core/init.c
 @@ -83,11 +83,6 @@ module_param(allow_shell, bool, 0);
@@ -127,7 +127,7 @@ index d1b37901e7b4c..e9cd1023a0b4e 100644
  {
  #if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
 diff --git a/drivers/kernelsu/feature/adb_root.c b/drivers/kernelsu/feature/adb_root.c
-index 5945bd168d9a5..bcf93bc4d23e6 100644
+index 5945bd168d9a..bcf93bc4d23e 100644
 --- a/drivers/kernelsu/feature/adb_root.c
 +++ b/drivers/kernelsu/feature/adb_root.c
 @@ -180,7 +180,7 @@ static long do_ksu_adb_root_handle_execve(const char __user *filename_user, stru
@@ -140,7 +140,7 @@ index 5945bd168d9a5..bcf93bc4d23e6 100644
      }
      return 0;
 diff --git a/drivers/kernelsu/feature/kernel_umount.c b/drivers/kernelsu/feature/kernel_umount.c
-index 7e337abff786f..d77494df225c6 100644
+index 7e337abff786..d77494df225c 100644
 --- a/drivers/kernelsu/feature/kernel_umount.c
 +++ b/drivers/kernelsu/feature/kernel_umount.c
 @@ -2,6 +2,7 @@
@@ -211,7 +211,7 @@ index 7e337abff786f..d77494df225c6 100644
      ksu_unregister_feature_handler(KSU_FEATURE_KERNEL_UMOUNT);
  }
 diff --git a/drivers/kernelsu/feature/kernel_umount.h b/drivers/kernelsu/feature/kernel_umount.h
-index e544895574097..d7e5bebfe1476 100644
+index e54489557409..d7e5bebfe147 100644
 --- a/drivers/kernelsu/feature/kernel_umount.h
 +++ b/drivers/kernelsu/feature/kernel_umount.h
 @@ -7,6 +7,7 @@
@@ -223,7 +223,7 @@ index e544895574097..d7e5bebfe1476 100644
  // Handler function to be called from setresuid hook
  int ksu_handle_umount(uid_t old_uid, uid_t new_uid);
 diff --git a/drivers/kernelsu/feature/sucompat.c b/drivers/kernelsu/feature/sucompat.c
-index f5cd7bf232a4a..1ba7b58e6016d 100644
+index f5cd7bf232a4..1ba7b58e6016 100644
 --- a/drivers/kernelsu/feature/sucompat.c
 +++ b/drivers/kernelsu/feature/sucompat.c
 @@ -23,7 +23,6 @@
@@ -287,7 +287,7 @@ index f5cd7bf232a4a..1ba7b58e6016d 100644
      return ret;
  
 diff --git a/drivers/kernelsu/hook/arm64/patch_memory.c b/drivers/kernelsu/hook/arm64/patch_memory.c
-index c344bd5517e16..670f3bd0acca0 100644
+index c344bd5517e1..670f3bd0acca 100644
 --- a/drivers/kernelsu/hook/arm64/patch_memory.c
 +++ b/drivers/kernelsu/hook/arm64/patch_memory.c
 @@ -96,10 +96,10 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
@@ -304,7 +304,7 @@ index c344bd5517e16..670f3bd0acca0 100644
  
  struct patch_text_info {
 diff --git a/drivers/kernelsu/hook/lsm_hook.h b/drivers/kernelsu/hook/lsm_hook.h
-index 7389578724783..bde5cbb557037 100644
+index 738957872478..bde5cbb55703 100644
 --- a/drivers/kernelsu/hook/lsm_hook.h
 +++ b/drivers/kernelsu/hook/lsm_hook.h
 @@ -31,17 +31,12 @@ struct ksu_lsm_hook {
@@ -328,7 +328,7 @@ index 7389578724783..bde5cbb557037 100644
  // This API implements runtime patching of existing LSM hook slots. It is a
  // workaround for out-of-tree modules, not the normal LSM registration path via
 diff --git a/drivers/kernelsu/hook/patch_memory.h b/drivers/kernelsu/hook/patch_memory.h
-index 0814d5f55ea3f..8302d2652597a 100644
+index 0814d5f55ea3..8302d2652597 100644
 --- a/drivers/kernelsu/hook/patch_memory.h
 +++ b/drivers/kernelsu/hook/patch_memory.h
 @@ -17,7 +17,7 @@
@@ -342,7 +342,7 @@ index 0814d5f55ea3f..8302d2652597a 100644
  #error "Unsupported arch"
 diff --git a/drivers/kernelsu/hook/riscv64/insn.h b/drivers/kernelsu/hook/riscv64/insn.h
 deleted file mode 100644
-index 69f80fe119844..0000000000000
+index 69f80fe11984..000000000000
 --- a/drivers/kernelsu/hook/riscv64/insn.h
 +++ /dev/null
 @@ -1,57 +0,0 @@
@@ -405,7 +405,7 @@ index 69f80fe119844..0000000000000
 -#endif
 diff --git a/drivers/kernelsu/hook/riscv64/patch_memory.c b/drivers/kernelsu/hook/riscv64/patch_memory.c
 deleted file mode 100644
-index f10b925fc98d2..0000000000000
+index f10b925fc98d..000000000000
 --- a/drivers/kernelsu/hook/riscv64/patch_memory.c
 +++ /dev/null
 @@ -1,194 +0,0 @@
@@ -605,7 +605,7 @@ index f10b925fc98d2..0000000000000
 -}
 diff --git a/drivers/kernelsu/hook/riscv64/syscall_hook.c b/drivers/kernelsu/hook/riscv64/syscall_hook.c
 deleted file mode 100644
-index 1eaf2cd4a7e30..0000000000000
+index 1eaf2cd4a7e3..000000000000
 --- a/drivers/kernelsu/hook/riscv64/syscall_hook.c
 +++ /dev/null
 @@ -1,255 +0,0 @@
@@ -866,7 +866,7 @@ index 1eaf2cd4a7e30..0000000000000
 -#endif /* __riscv */
 diff --git a/drivers/kernelsu/hook/riscv64/syscall_regs.h b/drivers/kernelsu/hook/riscv64/syscall_regs.h
 deleted file mode 100644
-index fceefcd9577f7..0000000000000
+index fceefcd9577f..000000000000
 --- a/drivers/kernelsu/hook/riscv64/syscall_regs.h
 +++ /dev/null
 @@ -1,26 +0,0 @@
@@ -897,7 +897,7 @@ index fceefcd9577f7..0000000000000
 -
 -#endif
 diff --git a/drivers/kernelsu/hook/syscall_event_bridge.c b/drivers/kernelsu/hook/syscall_event_bridge.c
-index 9d2977f167e73..48ab764db2eee 100644
+index 9d2977f167e7..48ab764db2ee 100644
 --- a/drivers/kernelsu/hook/syscall_event_bridge.c
 +++ b/drivers/kernelsu/hook/syscall_event_bridge.c
 @@ -74,7 +74,7 @@ void ksu_stop_ksud_execve_hook()
@@ -910,7 +910,7 @@ index 9d2977f167e73..48ab764db2eee 100644
                                                              (const char __user *const __user *)PT_REGS_PARM2(regs);
      bool current_is_init = is_init(current_cred());
 diff --git a/drivers/kernelsu/hook/syscall_hook.h b/drivers/kernelsu/hook/syscall_hook.h
-index d4921bf9b988a..944f43f623908 100644
+index d4921bf9b988..944f43f62390 100644
 --- a/drivers/kernelsu/hook/syscall_hook.h
 +++ b/drivers/kernelsu/hook/syscall_hook.h
 @@ -4,8 +4,6 @@
@@ -923,7 +923,7 @@ index d4921bf9b988a..944f43f623908 100644
  
  extern syscall_fn_t *ksu_syscall_table;
 diff --git a/drivers/kernelsu/hook/syscall_hook_manager.c b/drivers/kernelsu/hook/syscall_hook_manager.c
-index c11eb9d48e751..e5b179ea14190 100644
+index c11eb9d48e75..e5b179ea1419 100644
 --- a/drivers/kernelsu/hook/syscall_hook_manager.c
 +++ b/drivers/kernelsu/hook/syscall_hook_manager.c
 @@ -8,8 +8,10 @@
@@ -968,7 +968,7 @@ index c11eb9d48e751..e5b179ea14190 100644
      }
  }
 diff --git a/drivers/kernelsu/include/arch.h b/drivers/kernelsu/include/arch.h
-index 2851fa5cc0819..7aba885eb03ce 100644
+index 2851fa5cc081..7aba885eb03c 100644
 --- a/drivers/kernelsu/include/arch.h
 +++ b/drivers/kernelsu/include/arch.h
 @@ -47,28 +47,6 @@
@@ -1015,7 +1015,7 @@ index 2851fa5cc0819..7aba885eb03ce 100644
  #define PT_REGS_PARM3(x) (__PT_REGS_CAST(x)->__PT_PARM3_REG)
  #define PT_REGS_SYSCALL_PARM4(x) (__PT_REGS_CAST(x)->__PT_SYSCALL_PARM4_REG)
 diff --git a/drivers/kernelsu/include/ksu.h b/drivers/kernelsu/include/ksu.h
-index be25a826b16dc..95c9edb1297fc 100644
+index be25a826b16d..95c9edb1297f 100644
 --- a/drivers/kernelsu/include/ksu.h
 +++ b/drivers/kernelsu/include/ksu.h
 @@ -10,9 +10,6 @@
@@ -1029,7 +1029,7 @@ index be25a826b16dc..95c9edb1297fc 100644
  extern bool ksu_no_custom_rc;
  
 diff --git a/drivers/kernelsu/include/uapi/feature.h b/drivers/kernelsu/include/uapi/feature.h
-index df2f68c154d41..1049457c2e1b0 100644
+index df2f68c154d4..1049457c2e1b 100644
 --- a/drivers/kernelsu/include/uapi/feature.h
 +++ b/drivers/kernelsu/include/uapi/feature.h
 @@ -7,6 +7,7 @@ enum ksu_feature_id {
@@ -1041,7 +1041,7 @@ index df2f68c154d41..1049457c2e1b0 100644
      KSU_FEATURE_MAX
  };
 diff --git a/drivers/kernelsu/include/uapi/supercall.h b/drivers/kernelsu/include/uapi/supercall.h
-index 1a75144ba50ea..8f345086c8371 100644
+index 1a75144ba50e..8f345086c837 100644
 --- a/drivers/kernelsu/include/uapi/supercall.h
 +++ b/drivers/kernelsu/include/uapi/supercall.h
 @@ -7,9 +7,7 @@
@@ -1064,7 +1064,7 @@ index 1a75144ba50ea..8f345086c8371 100644
  struct ksu_get_info_cmd {
      __u32 version; /* Output: KERNEL_SU_VERSION */
 diff --git a/drivers/kernelsu/include/util.h b/drivers/kernelsu/include/util.h
-index fd9340018fed9..c57485ccdb5ed 100644
+index fd9340018fed..c57485ccdb5e 100644
 --- a/drivers/kernelsu/include/util.h
 +++ b/drivers/kernelsu/include/util.h
 @@ -4,80 +4,11 @@
@@ -1152,7 +1152,7 @@ index fd9340018fed9..c57485ccdb5ed 100644
 -
  #endif
 diff --git a/drivers/kernelsu/infra/file_wrapper.c b/drivers/kernelsu/infra/file_wrapper.c
-index 7372df02153fd..66ea295812c14 100644
+index 7372df02153f..66ea295812c1 100644
 --- a/drivers/kernelsu/infra/file_wrapper.c
 +++ b/drivers/kernelsu/infra/file_wrapper.c
 @@ -15,7 +15,6 @@
@@ -1194,7 +1194,7 @@ index 7372df02153fd..66ea295812c14 100644
          pr_err("ksu_fdwrapper: getfile failed: %ld\n", PTR_ERR(wrapper_file));
          ret = PTR_ERR(wrapper_file);
 diff --git a/drivers/kernelsu/infra/su_mount_ns.c b/drivers/kernelsu/infra/su_mount_ns.c
-index 1b1ab1df551bd..0d459215b82b1 100644
+index 1b1ab1df551b..0d459215b82b 100644
 --- a/drivers/kernelsu/infra/su_mount_ns.c
 +++ b/drivers/kernelsu/infra/su_mount_ns.c
 @@ -24,6 +24,29 @@
@@ -1228,7 +1228,7 @@ index 1b1ab1df551bd..0d459215b82b1 100644
  static void ksu_mnt_ns_global(void)
  {
 diff --git a/drivers/kernelsu/manager/apk_sign.c b/drivers/kernelsu/manager/apk_sign.c
-index 1a2b802c31a56..1d872b635b6c3 100644
+index 1a2b802c31a5..1d872b635b6c 100644
 --- a/drivers/kernelsu/manager/apk_sign.c
 +++ b/drivers/kernelsu/manager/apk_sign.c
 @@ -1,4 +1,3 @@
@@ -1291,7 +1291,7 @@ index 1a2b802c31a56..1d872b635b6c3 100644
  }
  
 diff --git a/drivers/kernelsu/manager/throne_tracker.c b/drivers/kernelsu/manager/throne_tracker.c
-index cca64c8ccded1..f10d011990fe0 100644
+index cca64c8ccded..f10d011990fe 100644
 --- a/drivers/kernelsu/manager/throne_tracker.c
 +++ b/drivers/kernelsu/manager/throne_tracker.c
 @@ -1,6 +1,3 @@
@@ -1333,7 +1333,7 @@ index cca64c8ccded1..f10d011990fe0 100644
  
  void __init ksu_throne_tracker_init()
 diff --git a/drivers/kernelsu/policy/allowlist.c b/drivers/kernelsu/policy/allowlist.c
-index 879d58b4005a9..8cf50d6aab767 100644
+index 879d58b4005a..8cf50d6aab76 100644
 --- a/drivers/kernelsu/policy/allowlist.c
 +++ b/drivers/kernelsu/policy/allowlist.c
 @@ -19,6 +19,7 @@
@@ -1364,7 +1364,7 @@ index 879d58b4005a9..8cf50d6aab767 100644
              modified = true;
              pr_info("prune uid: %d, package: %s\n", uid, package);
 diff --git a/drivers/kernelsu/policy/app_profile.c b/drivers/kernelsu/policy/app_profile.c
-index 10d032620b368..518ef414ca577 100644
+index 10d032620b36..518ef414ca57 100644
 --- a/drivers/kernelsu/policy/app_profile.c
 +++ b/drivers/kernelsu/policy/app_profile.c
 @@ -194,10 +194,6 @@ int escape_with_root_profile(void)
@@ -1379,7 +1379,7 @@ index 10d032620b368..518ef414ca577 100644
      setup_groups(profile, cred);
      setup_selinux(profile->selinux_domain, cred);
 diff --git a/drivers/kernelsu/runtime/ksud_integration.c b/drivers/kernelsu/runtime/ksud_integration.c
-index 6ee9b39d4224c..5bf84cb66fdb2 100644
+index 6ee9b39d4224..5bf84cb66fdb 100644
 --- a/drivers/kernelsu/runtime/ksud_integration.c
 +++ b/drivers/kernelsu/runtime/ksud_integration.c
 @@ -545,7 +545,7 @@ static void ksu_execve_hook_ksud_common(const char __user *filename_user, const
@@ -1410,7 +1410,7 @@ index 6ee9b39d4224c..5bf84cb66fdb2 100644
      bool is_rc = false;
      long ret;
 diff --git a/drivers/kernelsu/selinux/rules.c b/drivers/kernelsu/selinux/rules.c
-index 768b9a261a769..762a7c55561d3 100644
+index 768b9a261a76..762a7c55561d 100644
 --- a/drivers/kernelsu/selinux/rules.c
 +++ b/drivers/kernelsu/selinux/rules.c
 @@ -44,7 +44,7 @@ static void reset_avc_cache()
@@ -1455,7 +1455,7 @@ index 768b9a261a769..762a7c55561d3 100644
          ret = PTR_ERR(pol);
          pr_err("ksu_dup_sepolicy err: %d\n", ret);
 diff --git a/drivers/kernelsu/selinux/sepolicy.c b/drivers/kernelsu/selinux/sepolicy.c
-index c16f4e69a7674..e2115a1b132e0 100644
+index c16f4e69a767..e2115a1b132e 100644
 --- a/drivers/kernelsu/selinux/sepolicy.c
 +++ b/drivers/kernelsu/selinux/sepolicy.c
 @@ -81,7 +81,7 @@ static bool add_typeattribute(struct policydb *db, const char *type, const char
@@ -1502,7 +1502,7 @@ index c16f4e69a7674..e2115a1b132e0 100644
  
      return new_pol;
 diff --git a/drivers/kernelsu/supercall/dispatch.c b/drivers/kernelsu/supercall/dispatch.c
-index de184e109c649..68c333f17ee29 100644
+index de184e109c64..68c333f17ee2 100644
 --- a/drivers/kernelsu/supercall/dispatch.c
 +++ b/drivers/kernelsu/supercall/dispatch.c
 @@ -43,9 +43,6 @@ static int do_get_info(void __user *arg)
@@ -1565,7 +1565,7 @@ index de184e109c649..68c333f17ee29 100644
                  return -EPERM;
              }
 diff --git a/drivers/kernelsu/supercall/internal.h b/drivers/kernelsu/supercall/internal.h
-index ce62e9f806234..4ab6d925ebc49 100644
+index ce62e9f80623..4ab6d925ebc4 100644
 --- a/drivers/kernelsu/supercall/internal.h
 +++ b/drivers/kernelsu/supercall/internal.h
 @@ -1,7 +1,6 @@
@@ -1586,7 +1586,7 @@ index ce62e9f806234..4ab6d925ebc49 100644
  void ksu_supercall_cleanup_state(void);
  
 diff --git a/drivers/kernelsu/supercall/supercall.c b/drivers/kernelsu/supercall/supercall.c
-index 6db2649565895..3dfd4abf95ae7 100644
+index 6db264956589..3dfd4abf95ae 100644
 --- a/drivers/kernelsu/supercall/supercall.c
 +++ b/drivers/kernelsu/supercall/supercall.c
 @@ -17,12 +17,6 @@
@@ -1689,7 +1689,7 @@ index 6db2649565895..3dfd4abf95ae7 100644
  
      if (magic1 == KSU_INSTALL_MAGIC1 && magic2 == KSU_INSTALL_MAGIC2) {
 diff --git a/drivers/kernelsu/supercall/supercall.h b/drivers/kernelsu/supercall/supercall.h
-index 4728b17a1a6d9..fbedd11f85420 100644
+index 4728b17a1a6d..fbedd11f8542 100644
 --- a/drivers/kernelsu/supercall/supercall.h
 +++ b/drivers/kernelsu/supercall/supercall.h
 @@ -1,7 +1,6 @@

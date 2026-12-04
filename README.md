@@ -1,6 +1,6 @@
 # comet-gos-nixos-kernel — GrapheneOS (Pixel 9 Pro Fold / comet) 向け KSU + NixOS コンテナ拡張カーネル差分
 
-GrapheneOS 公式カーネルツリー（branch `17`, `6.1.177-android14-11`）に対して、KernelSU (LKM) と NixOS systemd コンテナ（`barec`）稼働に必要なカーネル構成・パッチをまとめた差分リポジトリです。
+GrapheneOS 公式カーネルツリー（branch `17`, `6.1.193` / tag `2026113000` (`kernel_pixel_6.1` `0f4cb2762`, `common/ack` `683243df516a`)）に対して、KernelSU (LKM) と NixOS systemd コンテナ（`barec`）稼働に必要なカーネル構成・パッチをまとめた差分リポジトリです。
 
 対象デバイス: Google Pixel 9 Pro Fold (`comet` / Tensor G4 / `zumapro`)
 
