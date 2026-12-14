@@ -22,15 +22,17 @@
 static int ksu_handle_init_mark_tracker(const char __user **filename_user)
 {
     char path[64];
-    unsigned long addr;
     const char __user *fn;
     long ret;
 
     if (unlikely(!filename_user))
         return 0;
 
-    addr = untagged_addr((unsigned long)*filename_user);
-    fn = (const char __user *)addr;
+    fn = *filename_user;
+    if (unlikely(!fn))
+        return 0;
+
+    memset(path, 0, sizeof(path));
     ret = strncpy_from_user(path, fn, sizeof(path));
     if (ret < 0)
         return 0;

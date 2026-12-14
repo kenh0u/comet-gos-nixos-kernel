@@ -25,12 +25,14 @@ static long is_exec_adbd(const char __user *filename_user)
     static const size_t kAdbdLen = sizeof(kAdbd) - 1;
     // should be bigger than `/apex/com.android.adbd/bin/adbd`
     char buf[40];
-    char __user *fn;
     long ret;
-    fn = (char __user *)untagged_addr((unsigned long)filename_user);
+
+    if (unlikely(!filename_user)) {
+        return 0;
+    }
     memset(buf, 0, sizeof(buf));
 
-    ret = strncpy_from_user(buf, fn, sizeof(buf));
+    ret = strncpy_from_user(buf, filename_user, sizeof(buf));
     if (ret < 0) {
         pr_warn("Access filename when adb_root_handle_execve failed: %ld\n", ret);
         return ret;
@@ -76,7 +78,7 @@ static long setup_ld_preload(struct pt_regs *regs, unsigned long *envp_p)
     size_t env_count = 0, total_size;
     long ret;
 
-    envp = (char __user **)untagged_addr((unsigned long)*envp_p);
+    envp = *envp_p;
 
     ld_preload_p = stackp = ALIGN_DOWN(stackp - sizeof(kLdPreload), 8);
     ret = copy_to_user(ld_preload_p, kLdPreload, sizeof(kLdPreload));

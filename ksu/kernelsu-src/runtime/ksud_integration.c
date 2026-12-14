@@ -141,7 +141,7 @@ static bool check_argv(struct user_arg_ptr argv, int index, const char *expected
     if (!p || IS_ERR(p))
         goto fail;
 
-    if (strncpy_from_user_nofault(buf, p, buf_len) <= 0)
+    if (strncpy_from_user(buf, p, buf_len) < 0)
         goto fail;
 
     buf[buf_len - 1] = '\0';
@@ -530,17 +530,12 @@ static void ksu_execve_hook_ksud_common(const char __user *filename_user, const 
     struct user_arg_ptr argv = { .ptr.native = argv_user };
     char path[32];
     long ret;
-    unsigned long addr;
-    const char __user *fn;
 
     if (!filename_user)
         return;
 
-    addr = untagged_addr((unsigned long)filename_user);
-    fn = (const char __user *)addr;
-
     memset(path, 0, sizeof(path));
-    ret = strncpy_from_user(path, fn, 32);
+    ret = strncpy_from_user(path, filename_user, sizeof(path));
     if (ret < 0) {
         pr_err("Access filename failed for execve_handler_pre\n");
         return;

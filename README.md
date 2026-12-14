@@ -21,6 +21,7 @@ patches/aosp/     aosp/ 側パッチシリーズ (comet-nixos)
                   0013-0014 DRM ログ ratelimit / コメント調整
                   0015 ksud 自己復旧 (init.rc フックで /system/bin/ksud → /data/adb/ksud)
                   0016 udmabuf を VM_PFNMAP + vmf_insert_pfn 化 (upstream 7d79cd784470 の backport)
+                  0017 KernelSU の MTE タグ付き user pointer 保持 + check_argv の pagefault 許容
 patches/device-os/ GrapheneOS OS 側 (vendor/google_devices/comet): ksud を /system/bin/ksud として同梱するための Android.bp と comet.mk 追記行
 patches/device/   private/devices/google/comet 側 (fragment filegroup 登録 + device.bazelrc)
 patches/kleaf/    NixOS ホストビルド対応 (hermetic_tools.bzl, ddk_uapi_headers.bzl, build-tools cp)

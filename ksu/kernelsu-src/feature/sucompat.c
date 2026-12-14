@@ -98,10 +98,13 @@ long ksu_handle_faccessat_sucompat(int orig_nr, struct pt_regs *regs)
     }
 
     filename_user = (const char __user **)&PT_REGS_PARM2(regs);
+    if (unlikely(!*filename_user)) {
+        goto do_orig_facessat;
+    }
 
     char path[sizeof(su_path) + 1];
     memset(path, 0, sizeof(path));
-    strncpy_from_user_nofault(path, *filename_user, sizeof(path));
+    strncpy_from_user(path, *filename_user, sizeof(path));
 
     if (unlikely(!memcmp(path, su_path, sizeof(su_path)))) {
         old_cred = override_creds(ksu_cred);
@@ -133,10 +136,13 @@ long ksu_handle_stat_sucompat(int orig_nr, struct pt_regs *regs)
     }
 
     filename_user = (const char __user **)&PT_REGS_PARM2(regs);
+    if (unlikely(!*filename_user)) {
+        goto do_orig_stat;
+    }
 
     char path[sizeof(su_path) + 1];
     memset(path, 0, sizeof(path));
-    strncpy_from_user_nofault(path, *filename_user, sizeof(path));
+    strncpy_from_user(path, *filename_user, sizeof(path));
 
     if (unlikely(!memcmp(path, su_path, sizeof(su_path)))) {
         old_cred = override_creds(ksu_cred);
@@ -165,7 +171,6 @@ static long ksu_handle_execve_sucompat_common(const char __user **filename_user,
     struct ksu_sulog_pending_event *pending_sucompat = NULL;
     char path[sizeof(su_path) + 1];
     long ret, orig_regs[5];
-    unsigned long addr;
     int tmp_fd;
     struct file *ksud_file;
     const struct cred *old_cred;
@@ -179,8 +184,10 @@ static long ksu_handle_execve_sucompat_common(const char __user **filename_user,
     if (!ksu_is_allow_uid_for_current(current_uid().val))
         goto do_orig_execve;
 
-    addr = untagged_addr((unsigned long)*filename_user);
-    fn = (const char __user *)addr;
+    fn = *filename_user;
+    if (unlikely(!fn))
+        goto do_orig_execve;
+
     memset(path, 0, sizeof(path));
 
     ret = strncpy_from_user(path, fn, sizeof(path));
