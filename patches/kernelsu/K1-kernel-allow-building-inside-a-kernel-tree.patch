@@ -1,4 +1,4 @@
-From 647bda21cd8aabe8cb2e5c0620df2074da02872f Mon Sep 17 00:00:00 2001
+From f20f2d020ddfae6591da614745b48e6878f70428 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 09:54:31 +0900
 Subject: [PATCH 1/5] kernel: allow building inside a kernel tree
@@ -16,47 +16,59 @@ two things break:
   The vendored copy's uapi headers are v3.3.0's (version 2),
   matching manager v3.3.0 (manageUAPI=2).
 
-Also generate the SELinux flask.h on demand. The module's selinux
-objects include objsec.h, which includes the generated flask.h, and
-an in-tree build compiles this directory in parallel with
-security/selinux, so the header may not exist yet when they are
-compiled. Generate it with the same genheaders invocation as
-security/selinux/Makefile and make the module objects depend on it.
+Also generate a private copy of the SELinux flask.h under this
+directory. The module's selinux objects include objsec.h, which
+includes the generated flask.h, and an in-tree build compiles this
+directory in parallel with security/selinux, so the header may not
+exist yet when they are compiled. Writing it into security/selinux
+like that directory's Makefile does would race with it: two make
+processes generating the same file with no locking between them.
+A private copy under $(obj), produced by the same genheaders
+invocation and searched before the selinux output directory,
+avoids the race and cannot drift from the policy.
 
 The vendored copy in comet-gos-nixos-kernel (ksu/kernelsu-src) is
 this upstream tag with K1-K5 applied; see ksu/UPSTREAM there.
 
 Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
 ---
- kernel/Kbuild | 26 +++++++++++++++++++++++++-
- 1 file changed, 25 insertions(+), 1 deletion(-)
+ kernel/Kbuild | 34 +++++++++++++++++++++++++++++++++-
+ 1 file changed, 33 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index 85932d3..461fa2b 100644
+index 85932d3..d4f530d 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
-@@ -69,6 +69,20 @@ endif
- ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
- ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
+@@ -67,6 +67,28 @@ endif
+ endif
  
+ ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
 +# comet-nixos: the selinux objects in this module include objsec.h,
 +# which includes the generated flask.h. In an in-tree build this
-+# directory is compiled in parallel with security/selinux, so flask.h
-+# may not have been generated yet. Generate it here if needed (the
-+# same genheaders invocation as security/selinux/Makefile; the
-+# genheaders binary is built in the scripts phase) and make the
-+# module objects depend on it.
-+KSU_FLASK_H := $(objtree)/security/selinux/flask.h
-+$(KSU_FLASK_H): $(srctree)/security/selinux/include/classmap.h $(objtree)/scripts/selinux/genheaders/genheaders
-+	$(Q)mkdir -p $(objtree)/security/selinux
-+	$(Q)$(objtree)/scripts/selinux/genheaders/genheaders $(objtree)/security/selinux/flask.h $(objtree)/security/selinux/av_permissions.h
++# directory is compiled in parallel with security/selinux, whose
++# Makefile generates the same flask.h in $(objtree)/security/selinux
++# with no locking between the two make processes. Writing it from
++# here as well races: the other process can rewrite the file while
++# it is being read here, and regenerating it there rebuilds this
++# module even when nothing changed. Generate a private copy under
++# $(obj) instead, with the same genheaders invocation as
++# security/selinux/Makefile (so it cannot drift from the policy),
++# and make the module objects depend on it. -I$(obj) must precede
++# -I$(objtree)/security/selinux so the private copy is found first.
++ifeq ($(KBUILD_EXTMOD),)
++ccflags-y += -I$(obj)
++quiet_cmd_ksu_flask = GEN     $(obj)/flask.h $(obj)/av_permissions.h
++      cmd_ksu_flask = $< $(obj)/flask.h $(obj)/av_permissions.h
++targets += flask.h av_permissions.h
++$(obj)/flask.h: scripts/selinux/genheaders/genheaders FORCE
++	$(call if_changed,ksu_flask)
++$(addprefix $(obj)/,$(kernelsu-objs)): $(obj)/flask.h
++endif
 +
-+$(addprefix $(obj)/,$(kernelsu-objs)): $(KSU_FLASK_H)
-+
+ ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
+ 
  ifneq ($(KBUILD_EXTMOD),)
- # 6.18 exports the external module source as srcroot when M/MO are used.
- ifneq ($(srcroot),)
-@@ -83,7 +97,11 @@ KSU_KERNEL_DIR := $(src)
+@@ -83,7 +105,11 @@ KSU_KERNEL_DIR := $(src)
  endif
  endif
  
@@ -68,7 +80,7 @@ index 85932d3..461fa2b 100644
  
  obj-$(CONFIG_KSU) += kernelsu.o
  
-@@ -120,7 +138,13 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
+@@ -120,7 +146,13 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
  else
  # If there is no .git directory, use default version
  $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")

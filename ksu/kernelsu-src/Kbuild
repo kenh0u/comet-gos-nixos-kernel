@@ -67,21 +67,29 @@ endif
 endif
 
 ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
-ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
-
 # comet-nixos: the selinux objects in this module include objsec.h,
 # which includes the generated flask.h. In an in-tree build this
-# directory is compiled in parallel with security/selinux, so flask.h
-# may not have been generated yet. Generate it here if needed (the
-# same genheaders invocation as security/selinux/Makefile; the
-# genheaders binary is built in the scripts phase) and make the
-# module objects depend on it.
-KSU_FLASK_H := $(objtree)/security/selinux/flask.h
-$(KSU_FLASK_H): $(srctree)/security/selinux/include/classmap.h $(objtree)/scripts/selinux/genheaders/genheaders
-	$(Q)mkdir -p $(objtree)/security/selinux
-	$(Q)$(objtree)/scripts/selinux/genheaders/genheaders $(objtree)/security/selinux/flask.h $(objtree)/security/selinux/av_permissions.h
+# directory is compiled in parallel with security/selinux, whose
+# Makefile generates the same flask.h in $(objtree)/security/selinux
+# with no locking between the two make processes. Writing it from
+# here as well races: the other process can rewrite the file while
+# it is being read here, and regenerating it there rebuilds this
+# module even when nothing changed. Generate a private copy under
+# $(obj) instead, with the same genheaders invocation as
+# security/selinux/Makefile (so it cannot drift from the policy),
+# and make the module objects depend on it. -I$(obj) must precede
+# -I$(objtree)/security/selinux so the private copy is found first.
+ifeq ($(KBUILD_EXTMOD),)
+ccflags-y += -I$(obj)
+quiet_cmd_ksu_flask = GEN     $(obj)/flask.h $(obj)/av_permissions.h
+      cmd_ksu_flask = $< $(obj)/flask.h $(obj)/av_permissions.h
+targets += flask.h av_permissions.h
+$(obj)/flask.h: scripts/selinux/genheaders/genheaders FORCE
+	$(call if_changed,ksu_flask)
+$(addprefix $(obj)/,$(kernelsu-objs)): $(obj)/flask.h
+endif
 
-$(addprefix $(obj)/,$(kernelsu-objs)): $(KSU_FLASK_H)
+ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
 
 ifneq ($(KBUILD_EXTMOD),)
 # 6.18 exports the external module source as srcroot when M/MO are used.
