@@ -1,0 +1,52 @@
+From 6a3758bac6a0fb921d68a487a43236d143d79f34 Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:58:11 +0900
+Subject: [PATCH 3/7] ANDROID: mm/filemap: ratelimit the still-mapped folio
+ report
+
+A shmem eviction of a still-mapped folio can fire the report in
+filemap_unaccount_folio() hundreds of times for a single teardown
+(observed with llvmpipe memfd-backed resources). Each report dumps a
+page and a stack, which stalls the caller.
+
+Wrap the report in a ratelimit state (3 per 60 seconds). Detection is
+unchanged; only the repetition is dropped.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ mm/filemap.c | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/mm/filemap.c b/mm/filemap.c
+index d295c4e9fc3e..1c43a8b8c31c 100644
+--- a/mm/filemap.c
++++ b/mm/filemap.c
+@@ -189,12 +189,20 @@ static void filemap_unaccount_folio(struct address_space *mapping,
+ 		 * leaks.  If only the mapcount was corrupted, the folio
+ 		 * leaks, which is safer than freeing memory that is in
+ 		 * use.
++		 *
++		 * Rate-limit the report: one bad teardown can trigger
++		 * hundreds of these in a row, and each one dumps a page
++		 * and a stack.
+ 		 */
+-		pr_alert("BUG: Bad page cache in process %s  pfn:%05lx\n",
+-			 current->comm, folio_pfn(folio));
+-		dump_page(&folio->page, "still mapped when deleted");
+-		dump_stack();
+-		add_taint(TAINT_BAD_PAGE, LOCKDEP_NOW_UNRELIABLE);
++		static DEFINE_RATELIMIT_STATE(_comet_badpage_rs, 60 * HZ, 3);
++
++		if (__ratelimit(&_comet_badpage_rs)) {
++			pr_alert("BUG: Bad page cache in process %s  pfn:%05lx (leaking; ratelimited)\n",
++				 current->comm, folio_pfn(folio));
++			dump_page(&folio->page, "still mapped when deleted");
++			dump_stack();
++			add_taint(TAINT_BAD_PAGE, LOCKDEP_NOW_UNRELIABLE);
++		}
+ 	}
+ 
+ 	/* hugetlb folios do not participate in page cache accounting. */
+-- 
+2.54.0
+

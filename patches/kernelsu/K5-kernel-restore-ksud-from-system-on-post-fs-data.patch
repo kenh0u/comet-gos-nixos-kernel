@@ -1,0 +1,39 @@
+From 7b0a92e7d45b8f1535efe4b9c2f8d05687595571 Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:54:44 +0900
+Subject: [PATCH 5/5] kernel: restore ksud from /system on post-fs-data
+
+After a userdata wipe, /data/adb/ksud is gone and KernelSU cannot
+start. Ship ksud in the OS image as /system/bin/ksud and copy it to
+/data/adb/ksud from the post-fs-data init.rc hook on every boot, so
+the copy also tracks the ksud version of the running image after an
+OTA. Relabel the copy to ksu_file, or init cannot exec it.
+
+This only makes sense together with an OS image that ships ksud, so
+it is downstream-only.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ kernel/runtime/ksud_integration.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration.c
+index dbe2c72..a2cbccb 100644
+--- a/kernel/runtime/ksud_integration.c
++++ b/kernel/runtime/ksud_integration.c
+@@ -34,6 +34,12 @@ static const char KERNEL_SU_RC[] =
+     "\n"
+     "on post-fs-data\n"
+     "    start logd\n"
++    // userdata wipe 直後や OTA 更新時に、system に同梱した ksud から /data/adb/ksud を
++    // 毎回同期する (kernelsu.ko とのバージョン乖離による root 喪失を防ぐため cp -f)。
++    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- /system/bin/toybox cp -f /system/bin/ksud " KSUD_PATH "\n"
++    // adb_data_file のままだと init からの exec が SELinux に拒否されるため、
++    // カーネルが登録する ksu_file (domain に全許可) へ relabel する
++    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- /system/bin/toybox chcon u:object_r:" KERNEL_SU_FILE ":s0 " KSUD_PATH "\n"
+     // We should wait for the post-fs-data finish
+     "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KSUD_PATH " post-fs-data\n"
+     "\n"
+-- 
+2.54.0
+

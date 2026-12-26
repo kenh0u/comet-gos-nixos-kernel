@@ -1,0 +1,36 @@
+From cdffcbe4dd3e15dd0aaeb9c868ea7ff663bb5436 Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:54:44 +0900
+Subject: [PATCH 2/5] kernel: detect late load by tgid instead of pid
+
+First-stage init can load modules from worker threads. There,
+current->pid is the thread ID, so a normal boot-time load is taken for
+a late load and the init.rc hook is not installed.
+
+Compare current->tgid, which is 1 for every thread of init.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ kernel/core/init.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/kernel/core/init.c b/kernel/core/init.c
+index e9cd102..1001f7a 100644
+--- a/kernel/core/init.c
++++ b/kernel/core/init.c
+@@ -102,7 +102,11 @@ int __init kernelsu_init(void)
+ #endif
+ 
+ #ifdef MODULE
+-    ksu_late_loaded = (current->pid != 1);
++    // comet-nixos: first-stage init loads vendor_ramdisk modules from worker
++    // THREADS (libmodprobe LoadModulesParallel, pids 124..131, tgid 1).
++    // current->pid is the TID, so the old check misclassified pid1-thread
++    // loads as late-load and disabled the ksud/init.rc machinery. Use tgid.
++    ksu_late_loaded = (current->tgid != 1);
+ #else
+     ksu_late_loaded = false;
+ #endif
+-- 
+2.54.0
+

@@ -1,0 +1,75 @@
+From ed7ba791b80a956f0c3cc5f7f89e56bf6d02b408 Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:58:11 +0900
+Subject: [PATCH 2/7] ANDROID: mm/filemap: don't drop references of a
+ still-mapped folio
+
+If a folio is still mapped when it is removed from an exiting mapping,
+filemap_unaccount_folio() assumes that all VMAs are gone, resets the
+mapcount and drops the matching references.
+
+That is wrong for a folio mapped through a VMA that is not in
+mapping->i_mmap, as udmabuf did before commit 7d79cd784470 ("udmabuf:
+use vmf_insert_pfn and VM_PFNMAP for handling mmap"). The folio is
+freed while in use, and the later unmap ends in "Bad page map" and
+free list corruption.
+
+Leave the counts alone. If the folio is mapped, the unmap drops the
+references. If the mapcount was corrupted, the folio leaks, which is
+safer than freeing memory that is in use.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ mm/filemap.c | 31 ++++++++++++++++---------------
+ 1 file changed, 16 insertions(+), 15 deletions(-)
+
+diff --git a/mm/filemap.c b/mm/filemap.c
+index 6c0c63ad3b65..d295c4e9fc3e 100644
+--- a/mm/filemap.c
++++ b/mm/filemap.c
+@@ -174,26 +174,27 @@ static void filemap_unaccount_folio(struct address_space *mapping,
+ 
+ 	VM_BUG_ON_FOLIO(folio_mapped(folio), folio);
+ 	if (!IS_ENABLED(CONFIG_DEBUG_VM) && unlikely(folio_mapped(folio))) {
++		/*
++		 * The folio is still mapped, which the mapping_exiting()
++		 * rescue below used to take as proof that all VMAs are
++		 * already gone.  That is wrong for a folio mapped through
++		 * a VMA that is not in mapping->i_mmap, as udmabuf did
++		 * before commit 7d79cd784470 ("udmabuf: use vmf_insert_pfn
++		 * and VM_PFNMAP for handling mmap"): the folio is freed
++		 * while still in use, and the state corruption ends in
++		 * "Bad page map" and free list corruption.
++		 *
++		 * Leave the counts alone.  If the folio really is still
++		 * mapped, the later unmap drops the references and nothing
++		 * leaks.  If only the mapcount was corrupted, the folio
++		 * leaks, which is safer than freeing memory that is in
++		 * use.
++		 */
+ 		pr_alert("BUG: Bad page cache in process %s  pfn:%05lx\n",
+ 			 current->comm, folio_pfn(folio));
+ 		dump_page(&folio->page, "still mapped when deleted");
+ 		dump_stack();
+ 		add_taint(TAINT_BAD_PAGE, LOCKDEP_NOW_UNRELIABLE);
+-
+-		if (mapping_exiting(mapping) && !folio_test_large(folio)) {
+-			int mapcount = page_mapcount(&folio->page);
+-
+-			if (folio_ref_count(folio) >= mapcount + 2) {
+-				/*
+-				 * All vmas have already been torn down, so it's
+-				 * a good bet that actually the page is unmapped
+-				 * and we'd rather not leak it: if we're wrong,
+-				 * another bad page check should catch it later.
+-				 */
+-				page_mapcount_reset(&folio->page);
+-				folio_ref_sub(folio, mapcount);
+-			}
+-		}
+ 	}
+ 
+ 	/* hugetlb folios do not participate in page cache accounting. */
+-- 
+2.54.0
+

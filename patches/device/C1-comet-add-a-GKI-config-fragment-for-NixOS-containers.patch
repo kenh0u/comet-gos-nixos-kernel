@@ -1,0 +1,94 @@
+From cd22884af71d8f1ac501ba581bfb9ce2fc6635ee Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 10:02:09 +0900
+Subject: [PATCH 1/4] comet: add a GKI config fragment for NixOS containers
+
+Register nixos_gki.fragment as a defconfig fragment for the comet
+device build and enable what a NixOS/systemd container needs on top
+of the GKI defconfig: PID_NS and USER_NS, tmpfs xattr/POSIX ACL and
+the pids cgroup controller, and VT for the container's seat session.
+
+The fragment is the single source for these settings; the kernel
+tree no longer carries a copy.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ private/devices/google/comet/BUILD.bazel      |  8 ++++-
+ private/devices/google/comet/device.bazelrc   |  1 +
+ .../devices/google/comet/nixos_gki.fragment   | 30 +++++++++++++++++++
+ 3 files changed, 38 insertions(+), 1 deletion(-)
+ create mode 100644 private/devices/google/comet/nixos_gki.fragment
+
+diff --git a/private/devices/google/comet/BUILD.bazel b/private/devices/google/comet/BUILD.bazel
+index 0fb90fa..d6176da 100644
+--- a/private/devices/google/comet/BUILD.bazel
++++ b/private/devices/google/comet/BUILD.bazel
+@@ -6,13 +6,19 @@ load("//private/devices/google/zuma:constants.bzl", "ZUMA_DTBS")
+ load("//private/devices/google/zumapro:constants.bzl", "ZUMAPRO_DTBS", "ZUMAPRO_MODULE_OUTS")
+ load(":constants.bzl", "COMET_DTBOS")
+ 
++# comet-nixos: config fragment for the NixOS container extensions
++filegroup(
++    name = "nixos_gki_fragment",
++    srcs = ["nixos_gki.fragment"],
++)
++
+ device_build(
+     name = "comet",
+     base_device = "//private/devices/google/zumapro:zumapro_base",
+     build_system_dlkm = True,
+     build_vendor_dlkm = True,
+     build_vendor_kernel_boot = True,
+-    defconfig_fragments = ["comet_defconfig"],
++    defconfig_fragments = ["comet_defconfig", "nixos_gki_fragment"],
+     dtb_outs = ZUMA_DTBS + ZUMAPRO_DTBS,
+     dtbo_outs = COMET_DTBOS,
+     dts_makefile = "dts/Makefile",
+diff --git a/private/devices/google/comet/device.bazelrc b/private/devices/google/comet/device.bazelrc
+index 4212e3f..c565a07 100644
+--- a/private/devices/google/comet/device.bazelrc
++++ b/private/devices/google/comet/device.bazelrc
+@@ -4,3 +4,4 @@
+ 
+ build:comet --config=zumapro_base
+ build:comet --//private/devices/google/common:kernel=//private/devices/google/comet:comet/kernel
++build:comet --defconfig_fragment=//private/devices/google/comet:nixos_gki_fragment
+diff --git a/private/devices/google/comet/nixos_gki.fragment b/private/devices/google/comet/nixos_gki.fragment
+new file mode 100644
+index 0000000..12e8565
+--- /dev/null
++++ b/private/devices/google/comet/nixos_gki.fragment
+@@ -0,0 +1,30 @@
++# nixos_gki.fragment - comet-nixos GKI config fragment
++#
++# Policy:
++#   - Only the namespaces actually used by containers are forced =y.
++#     NAMESPACES/UTS_NS/NET_NS are already =y in the GKI defconfig
++#     (NET_NS separation is not used; containers run in host mode).
++#   - CGROUPS/MEMCG/CGROUP_SCHED/CPUSETS stay at the GKI defaults.
++#
++# ---- namespaces (containers) ----
++# PID_NS is explicitly =n in gki_defconfig, USER_NS defaults to =n.
++CONFIG_PID_NS=y
++CONFIG_USER_NS=y
++
++# ---- tmpfs xattr/ACL and cgroup pids for systemd / NixOS containers ----
++# TMPFS_XATTR/POSIX_ACL: NixOS security wrappers on /run/wrappers (tmpfs)
++# read security.capability, which fails with EOPNOTSUPP without these;
++# also needed for systemd-tmpfiles ACLs.
++# CGROUP_PIDS: systemd TasksMax= / the pids controller.
++CONFIG_TMPFS_XATTR=y
++CONFIG_TMPFS_POSIX_ACL=y
++CONFIG_CGROUP_PIDS=y
++
++# ---- VT (the finix container's libseat/labwc wants /dev/tty0) ----
++# Android defaults to =n.  VT_CONSOLE with no real console driver only
++# provides /dev/tty0 and is harmless.
++CONFIG_VT=y
++CONFIG_VT_CONSOLE=y
++CONFIG_CONSOLE_TRANSLATIONS=y
++CONFIG_VT_HW_CONSOLE_BINDING=y
++CONFIG_UNIX98_PTYS=y
+-- 
+2.54.0
+

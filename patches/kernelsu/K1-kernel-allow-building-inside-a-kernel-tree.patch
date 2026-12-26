@@ -1,0 +1,53 @@
+From 5a89d89f0c49a6d6a0e3924b6e73fe73a219370a Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:54:31 +0900
+Subject: [PATCH 1/5] kernel: allow building inside a kernel tree
+
+When KernelSU is placed inside a kernel tree at drivers/kernelsu,
+KSU_KERNEL_DIR does not always resolve under kleaf, and the in-tree
+copy is not a git repository of its own, so the version falls back
+to a dummy value.
+
+Add srctree-based include paths as a fallback and pin the fallback
+KSU_VERSION to 32601, which matches manager v3.3.0 (30000 + the
+number of commits in v3.3.0) and its uapi version 2.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ kernel/Kbuild | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/kernel/Kbuild b/kernel/Kbuild
+index 85932d3..7f0920a 100644
+--- a/kernel/Kbuild
++++ b/kernel/Kbuild
+@@ -83,7 +83,11 @@ KSU_KERNEL_DIR := $(src)
+ endif
+ endif
+ 
++# comet-nixos: kleaf(in-tree) ビルドでは KSU_KERNEL_DIR の解決が当たらない
++# ことがあるため、srctree ベースの include も併せて指定する (2026-09-29: v3.3.0)
+ ccflags-y += -I$(KSU_KERNEL_DIR) -I$(KSU_KERNEL_DIR)/include
++ccflags-y += -I$(srctree)/drivers/kernelsu -I$(srctree)/drivers/kernelsu/include
++ccflags-y += -Idrivers/kernelsu -Idrivers/kernelsu/include
+ 
+ obj-$(CONFIG_KSU) += kernelsu.o
+ 
+@@ -120,7 +124,13 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
+ else
+ # If there is no .git directory, use default version
+ $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")
+-ccflags-y += -DKSU_VERSION=16
++# comet-nixos: 独立 repo と判定されない(kernelsu を kernel repo 内に置く)ため
++# フォールバック値を使う。manager v3.3.0 の MINIMAL_SUPPORTED_KERNEL=32513 を
++# 満たし、manager 表示版数と一致させる。また本コピーの uapi は v3.3.0 = 2 で
++# manager v3.3.0(manageUAPI=2)と一致させる(master は uapi 4 まで先行しており、
++# manager 3.3.0 と pair させると requiresNewManager になるため v3.3.0 に合わせる)。
++# (2026-09-29)
++ccflags-y += -DKSU_VERSION=32601
+ endif
+ 
+ KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
+-- 
+2.54.0
+

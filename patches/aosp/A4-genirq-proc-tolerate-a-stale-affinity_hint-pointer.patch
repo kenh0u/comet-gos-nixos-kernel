@@ -1,0 +1,62 @@
+From 9130b5323493dedbd2419d5d5b4af65012f674d1 Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:58:11 +0900
+Subject: [PATCH 4/7] ANDROID: genirq/proc: tolerate a stale affinity_hint
+ pointer
+
+desc->affinity_hint points to a cpumask owned by the driver. If the
+driver frees it without clearing the hint, reading
+/proc/irq/<n>/affinity_hint faults with desc->lock held. This caused a
+panic on Pixel 9 Pro Fold when a tool read all of /proc/irq.
+
+Copy the mask with copy_from_kernel_nofault() and report an empty mask
+on failure.
+
+This only avoids the crash. It does not detect a stale pointer to
+memory that has been reused. The driver still has to be fixed.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ kernel/irq/proc.c | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/kernel/irq/proc.c b/kernel/irq/proc.c
+index 623b8136e9af..9f2f9da56548 100644
+--- a/kernel/irq/proc.c
++++ b/kernel/irq/proc.c
+@@ -12,6 +12,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/kernel_stat.h>
+ #include <linux/mutex.h>
++#include <linux/uaccess.h>
+ 
+ #include "internals.h"
+ 
+@@ -90,8 +91,22 @@ static int irq_affinity_hint_proc_show(struct seq_file *m, void *v)
+ 		return -ENOMEM;
+ 
+ 	raw_spin_lock_irqsave(&desc->lock, flags);
+-	if (desc->affinity_hint)
+-		cpumask_copy(mask, desc->affinity_hint);
++	if (desc->affinity_hint) {
++		/*
++		 * desc->affinity_hint points to a cpumask owned by the
++		 * driver.  If the driver frees it without clearing the
++		 * hint, a plain cpumask_copy() here faults with
++		 * desc->lock held; on comet this panicked the device
++		 * when a tool read all of /proc/irq.  Copy with
++		 * copy_from_kernel_nofault() and report an empty mask
++		 * on failure.  This only avoids the crash: a pointer to
++		 * memory that has been reused is not detected, and the
++		 * driver still has to be fixed.
++		 */
++		if (copy_from_kernel_nofault(mask, desc->affinity_hint,
++					     cpumask_size()) < 0)
++			cpumask_clear(mask);
++	}
+ 	raw_spin_unlock_irqrestore(&desc->lock, flags);
+ 
+ 	seq_printf(m, "%*pb\n", cpumask_pr_args(mask));
+-- 
+2.54.0
+

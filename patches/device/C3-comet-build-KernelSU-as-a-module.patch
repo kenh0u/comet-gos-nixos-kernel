@@ -1,0 +1,33 @@
+From 6558792e44033bff00373598e562ab75f079b1c6 Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 10:02:09 +0900
+Subject: [PATCH 3/4] comet: build KernelSU as a module
+
+Set CONFIG_KSU=m so kernelsu.ko is built as a GKI module and can be
+updated without rebuilding the whole kernel. The wiring is in the
+kernel tree series (patches/aosp, A7); the symbol exports are A6.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ private/devices/google/comet/nixos_gki.fragment | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/private/devices/google/comet/nixos_gki.fragment b/private/devices/google/comet/nixos_gki.fragment
+index e1a4672..dae6f94 100644
+--- a/private/devices/google/comet/nixos_gki.fragment
++++ b/private/devices/google/comet/nixos_gki.fragment
+@@ -110,3 +110,11 @@ CONFIG_CAN_ETAS_ES58X=m
+ 
+ # ---- other USB classes ----
+ CONFIG_USB_PRINTER=m
++
++# ---- KernelSU (kprobe + LSM hooks; KPROBES/EXT4_FS hold in GKI) ----
++# Built as a module: kernelsu.ko is loaded as a GKI module, so a KSU
++# update only replaces the .ko.
++CONFIG_KSU=m
++
++# ---- shorten the release string (64 character limit) ----
++# CONFIG_LOCALVERSION_AUTO is not set
+-- 
+2.54.0
+

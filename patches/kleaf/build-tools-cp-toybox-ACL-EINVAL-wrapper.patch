@@ -1,3 +1,17 @@
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Fri, 26 Dec 2026 10:00:00 +0900
+Subject: [PATCH] build-tools: retry cp without -p when ACLs cannot be copied
+
+On btrfs with a default ACL for a uid that is not mapped in the
+sandbox, cp -p fails with EINVAL while copying the ACL.
+
+Replace the toybox symlink with a wrapper that retries without -p in
+that case. The ACL is lost, which does not matter for build outputs.
+
+Applies to the prebuilts/build-tools tree.
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+
+---
 diff --git a/prebuilts/build-tools/path/linux-x86/cp b/prebuilts/build-tools/path/linux-x86/cp
 deleted file mode 120000
 index c6b4b1f8..00000000
@@ -11,7 +25,7 @@ new file mode 100755
 index 00000000..0a6b5f62
 --- /dev/null
 +++ b/prebuilts/build-tools/path/linux-x86/cp
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,29 @@
 +#!/bin/bash
 +# comet-nixos(2026-11-27): kleaf hermetic-tools の cp は toybox で、btrfs の
 +# system.posix_acl_access に未マップ uid があると cp -p の setxattr が EINVAL。

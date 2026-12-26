@@ -1,3 +1,19 @@
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Fri, 26 Dec 2026 10:00:00 +0900
+Subject: [PATCH] kleaf: pass host flags when building unifdef
+
+make -f /dev/null does not read any Makefile, so
+KBUILD_HOSTLDFLAGS/HOSTLDFLAGS never reach the implicit rule that
+builds scripts/unifdef, and the host link fails on NixOS where the
+gcc runtime is not visible inside the bazel sandbox.
+
+Pass HOSTCFLAGS/HOSTLDFLAGS through CFLAGS/LDFLAGS, which the
+implicit rule does pick up.
+
+Applies to the build/kernel tree.
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+
+---
 diff --git a/build/kernel/kleaf/impl/ddk/ddk_uapi_headers.bzl b/build/kernel/kleaf/impl/ddk/ddk_uapi_headers.bzl
 index d5e27d89..5d9970c7 100644
 --- a/build/kernel/kleaf/impl/ddk/ddk_uapi_headers.bzl

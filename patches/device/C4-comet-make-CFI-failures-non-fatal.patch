@@ -1,0 +1,39 @@
+From 82b327427dca009b18a6d2090aa7d7ca9f0b7ad3 Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 10:02:09 +0900
+Subject: [PATCH 4/4] comet: make CFI failures non-fatal
+
+Some vendor modules (ehld, exynos_pmu_if, usb_f_etr_miu) have sysfs
+show callbacks whose type hash does not match the one expected by
+dev_attr_show(). Reading those attributes panics the device.
+
+Set CONFIG_CFI_PERMISSIVE=y so that a mismatch only warns. This
+disables CFI enforcement for the whole kernel, not only for these
+modules. Drop it once the modules are rebuilt with matching types.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ private/devices/google/comet/nixos_gki.fragment | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/private/devices/google/comet/nixos_gki.fragment b/private/devices/google/comet/nixos_gki.fragment
+index dae6f94..31fa2ce 100644
+--- a/private/devices/google/comet/nixos_gki.fragment
++++ b/private/devices/google/comet/nixos_gki.fragment
+@@ -118,3 +118,13 @@ CONFIG_KSU=m
+ 
+ # ---- shorten the release string (64 character limit) ----
+ # CONFIG_LOCALVERSION_AUTO is not set
++
++# ---- CFI: tolerate type hash mismatches in vendor modules ----
++# Some vendor_dlkm modules shipped by Samsung (ehld, exynos_pmu_if,
++# usb_f_etr_miu) have sysfs show callbacks whose type hash does not
++# match the one expected by dev_attr_show(); reading those attributes
++# panicked the device.  With PERMISSIVE a mismatch only warns and the
++# read goes through.  Note this disables CFI enforcement for the
++# whole kernel, not only for these modules; drop it once the modules
++# are rebuilt with matching types.
++CONFIG_CFI_PERMISSIVE=y
+-- 
+2.54.0
+

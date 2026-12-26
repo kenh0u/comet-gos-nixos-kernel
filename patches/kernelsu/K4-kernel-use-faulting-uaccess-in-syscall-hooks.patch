@@ -1,0 +1,68 @@
+From 3263222c25ad19c8d58ecdeeb975c59bd2aa87cc Mon Sep 17 00:00:00 2001
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:54:44 +0900
+Subject: [PATCH 4/5] kernel: use faulting uaccess in syscall hooks
+
+The execve, faccessat and newfstatat hooks run in syscall context and
+may sleep, but some of them use strncpy_from_user_nofault(). This fails
+if the page is not present yet, for example right after fork, and
+check_argv() then misses the zygote arguments.
+
+Use strncpy_from_user() instead.
+
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+---
+ kernel/feature/sucompat.c         | 10 ++++++++--
+ kernel/runtime/ksud_integration.c |  2 +-
+ 2 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
+index 5a3b3b1..f2e1ee7 100644
+--- a/kernel/feature/sucompat.c
++++ b/kernel/feature/sucompat.c
+@@ -98,10 +98,13 @@ long ksu_handle_faccessat_sucompat(int orig_nr, struct pt_regs *regs)
+     }
+ 
+     filename_user = (const char __user **)&PT_REGS_PARM2(regs);
++    if (unlikely(!*filename_user)) {
++        goto do_orig_facessat;
++    }
+ 
+     char path[sizeof(su_path) + 1];
+     memset(path, 0, sizeof(path));
+-    strncpy_from_user_nofault(path, *filename_user, sizeof(path));
++    strncpy_from_user(path, *filename_user, sizeof(path));
+ 
+     if (unlikely(!memcmp(path, su_path, sizeof(su_path)))) {
+         old_cred = override_creds(ksu_cred);
+@@ -133,10 +136,13 @@ long ksu_handle_stat_sucompat(int orig_nr, struct pt_regs *regs)
+     }
+ 
+     filename_user = (const char __user **)&PT_REGS_PARM2(regs);
++    if (unlikely(!*filename_user)) {
++        goto do_orig_stat;
++    }
+ 
+     char path[sizeof(su_path) + 1];
+     memset(path, 0, sizeof(path));
+-    strncpy_from_user_nofault(path, *filename_user, sizeof(path));
++    strncpy_from_user(path, *filename_user, sizeof(path));
+ 
+     if (unlikely(!memcmp(path, su_path, sizeof(su_path)))) {
+         old_cred = override_creds(ksu_cred);
+diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration.c
+index 13f800a..dbe2c72 100644
+--- a/kernel/runtime/ksud_integration.c
++++ b/kernel/runtime/ksud_integration.c
+@@ -135,7 +135,7 @@ static bool check_argv(struct user_arg_ptr argv, int index, const char *expected
+     if (!p || IS_ERR(p))
+         goto fail;
+ 
+-    if (strncpy_from_user_nofault(buf, p, buf_len) <= 0)
++    if (strncpy_from_user(buf, p, buf_len) < 0)
+         goto fail;
+ 
+     buf[buf_len - 1] = '\0';
+-- 
+2.54.0
+

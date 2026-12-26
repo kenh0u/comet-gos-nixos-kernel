@@ -1,3 +1,19 @@
+From: kenh0u <21225079+kenh0u@users.noreply.github.com>
+Date: Fri, 26 Dec 2026 10:00:00 +0900
+Subject: [PATCH] kleaf: resolve host tools without which on NixOS
+
+kleaf's hermetic_tools resolves host tools with which, but the
+run_shell commands start with an empty environment, so PATH is not
+reliable on a NixOS host.
+
+Probe /bin, /usr/bin and /run/current-system/sw/bin in order and fall
+back to which. Probing the host /bin first means this changes
+behaviour on non-NixOS hosts too; it is for local build hosts only.
+
+Applies to the build/kernel tree.
+Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
+
+---
 diff --git a/build/kernel/kleaf/hermetic_tools.bzl b/build/kernel/kleaf/hermetic_tools.bzl
 index 027b5fe0..b780e861 100644
 --- a/build/kernel/kleaf/hermetic_tools.bzl
@@ -8,10 +24,10 @@ index 027b5fe0..b780e861 100644
              set -e
 -          # export PATH so which can work
 -            export PATH
-+          # comet-nixos: run_shell は env - で起動され PATH が
-+          # 保証されないため、host tool の解決を which でなく build_tools_resolved
-+          # (事前に resolution 済みの nix store パス)へ変更。
-+          # bash/sh/perl は kleaf-env.sh(fakebin)経由で /bin に置かれる前提。
++          # comet-nixos: run_shell starts with an empty environment, so
++          # PATH is unreliable.  Probe /bin, /usr/bin and
++          # /run/current-system/sw/bin in order, then fall back to
++          # which.  NixOS build hosts only (see kleaf-env.sh).
 +            export PATH={hermetic_base}
              for i in {host_outs}; do
 -                {hermetic_base}/ln -s $({hermetic_base}/which $({hermetic_base}/basename $i)) $i
