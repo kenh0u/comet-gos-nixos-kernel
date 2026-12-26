@@ -169,6 +169,6 @@ default ACL は残しているため、**新規に `git repo init` したディ�
 
 ## 8. 参照
 
-- upstream: <https://github.com/torvalds/linux/commit/7d79cd7844709b7c7f38f1dc5b6b91ea8e8b7b16>
+- upstream: <https://github.com/torvalds/linux/commit/7d79cd784470395539bda91bf0b3505ff5b2ab6d>
 - LKML: <https://lkml.kernel.org/r/20240624063952.1572359-6-vivek.kasireddy@intel.com>
 - 前身の調査: `20260923-lineage/QUESTIONS.md` #46 (2026-10-01), #49, #50

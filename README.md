@@ -4,66 +4,83 @@ GrapheneOS 公式カーネルツリー（branch `17`, `6.1.193` / tag `202611300
 
 対象デバイス: Google Pixel 9 Pro Fold (`comet` / Tensor G4 / `zumapro`)
 
-> **検証状況**: GrapheneOS フルビルド（`user` バリアント）との組み合わせで実機ブート、KernelSU full モード（`lkm: true`, `late_load: false`）、および NixOS 26.05 (`systemd` PID 1) コンテナ + Termux-X11 GUI の稼働を実機で確認済みです。`0015` (ksud 自己復旧) は `user` 版 `2026112603` + relocked bootloader で、userdata wipe 直後の初回起動と Recovery からの無 wipe OTA (`adb sideload`) の両方で検証済みです。
+> **検証状況**: GrapheneOS フルビルド（`user` バリアント）との組み合わせで実機ブート、KernelSU full モード（`lkm: true`, `late_load: false`）、および NixOS 26.05 (`systemd` PID 1) コンテナ + Termux-X11 GUI の稼働を実機で確認済みです。K5 (ksud 自己復旧) は `user` 版 `2026112603` + relocked bootloader で、userdata wipe 直後の初回起動と Recovery からの無 wipe OTA (`adb sideload`) の両方で検証済みです。
 
 ## 構成
 
+2026-12-26 の LKML 品質監査を受けてシリーズを再構成した。旧シリーズ
+(0001-0017 等) は `archive/legacy-2026113000/` に処分理由付きで保管してある。
+著者表記と Signed-off-by は GitHub アカウント kenh0u の identity (`kenh0u <21225079+kenh0u@users.noreply.github.com>`、本 repo の git config と同一) に統一した。
+
 ```
-patches/aosp/     aosp/ 側パッチシリーズ (comet-nixos)
-                  0001 GKI fragment + KMI 追加リスト (abi_gki_aarch64_comet_nixos)
-                  0002 GKI fragment 整理 (namespace)
-                  0003 USB デバイスドライバ =m 追加
-                  0004 DRM prune / VT 有効化
-                  0005-0009 KernelSU 組込み〜LKM 化 (v3.3.0, uapi2, KSU_VERSION 32601)
-                  0010 shmem evict の still-mapped folio free 抑止 + ratelimit
-                  0011 irq affinity_hint 読み出しの fault-tolerant 化
-                  0012 CONFIG_CFI_PERMISSIVE=y
-                  0013-0014 DRM ログ ratelimit / コメント調整
-                  0015 ksud 自己復旧 (init.rc フックで /system/bin/ksud → /data/adb/ksud)
-                  0016 udmabuf を VM_PFNMAP + vmf_insert_pfn 化 (upstream 7d79cd784470 の backport)
-                  0017 KernelSU の MTE タグ付き user pointer 保持 + check_argv の pagefault 許容
-patches/device-os/ GrapheneOS OS 側 (vendor/google_devices/comet): ksud を /system/bin/ksud として同梱するための Android.bp と comet.mk 追記行
-patches/device/   private/devices/google/comet 側 (fragment filegroup 登録 + device.bazelrc)
-patches/kleaf/    NixOS ホストビルド対応 (hermetic_tools.bzl, ddk_uapi_headers.bzl, build-tools cp)
-nixos/            nixos_gki.fragment (namespace, cgroup pids, tmpfs xattr/POSIX ACL, KSU 等)
-ksu/              drivers/kernelsu (tgid != 1 hook 対応 + ksud 自己復旧込み) + kernel/ksu_module_exports.c
+patches/aosp/     カーネルツリー (GrapheneOS kernel_common-6.1, tag 2026113000) 向け
+                  A1 udmabuf VM_PFNMAP 化 (upstream 7d79cd7844703955... の cherry-pick)
+                  A2 filemap: still-mapped folio の参照を落とさない
+                  A3 filemap: 上記レポートの ratelimit
+                  A4 genirq/proc: 古い affinity_hint ポインタを許容
+                  A5 GKI: USB serial/network/CAN/BT を =m でモジュール一覧へ
+                  A6 kernel: KernelSU モジュール用の symbol export
+                  A7 GKI: KernelSU をモジュールとして配線
+patches/kernelsu/ KernelSU 上流 v3.3.0 (932014ab5b2c) への小パッチ
+                  K1 in-tree ビルド対応 / K2 late load 判定を tgid で
+                  K3 MTE タグ保持 / K4 syscall hook の faulting uaccess
+                  K5 ksud 自己復旧 (downstream 専用)
+patches/device/   private/devices/google/comet 向け (fragment の実体はこちらのツリー)
+                  C1 fragment 登録 + namespace/tmpfs/VT
+                  C2 USB =m 群 / C3 CONFIG_KSU=m / C4 CFI_PERMISSIVE
+patches/kleaf/    NixOS ホストビルド対応 (hermetic_tools, ddk_uapi_headers, build-tools cp)
+nixos/            nixos_gki.fragment (C1-C4 を当てた結果と同一内容の正本コピー)
+ksu/              UPSTREAM (固定参照) + kernelsu-src (v3.3.0 + K1-K5 適用済みコピー)
+                  + ksu_module_exports.c (A6 と同一内容)
 ```
+
+旧 `patches/device-os/` (ksud の Android.bp 等) は comet-gos-build 側
+(`os-patches/vendor/google_devices/comet/ksud/`) に一本化した。
 
 ## 主なカーネル拡張ポイント
 
 - **NixOS systemd コンテナ要件**: `CONFIG_TMPFS_XATTR=y`, `CONFIG_TMPFS_POSIX_ACL=y`, `CONFIG_CGROUP_PIDS=y`, `CONFIG_PID_NS=y`, `CONFIG_USER_NS=y` 等を有効化。
 - **KernelSU 方案 C′ (`tgid != 1` 対応)**:
-  - `ksu/kernelsu-src/core/init.c` で `tgid != 1` でも KSU hook 初期化が走るように調整。
+  - K2 (`patches/kernelsu/`) で `current->tgid != 1` 判定に変更し、first-stage init の
+    ワーカースレッドからのモジュールロードを late load と誤判定しないようにした。
+    旧シリーズではこの修正が同梱コピーにしか無く、パッチ列からは再現できなかった。
   - `kernelsu.ko` を `system_dlkm` ではなく `vendor_kernel_boot`（`vendor_kernel_boot.modules.load`）から初期読み込みし、full モード（`late_load: false`）で動作。
 - **`.ko` モジュール署名**: ビルド後の未署名 `.ko` は該当ビルドの `scripts/sign-file` と `certs/signing_key.{pem,x509}` で再署名して `comet-kernels` に反映。
   - **注意**: kleaf はカーネルをビルドするたびに `certs/signing_key.*` を新規生成します (bazel-out の `kernel_aarch64/certs/` にのみ存在)。ビルド直後に `certs/signing_key.{pem,x509}` と `scripts/sign-file` を bazel-out の外へ退避し、署名前に「退避した x509 が dist の `Image` 内に埋め込まれているか」を確認してください。別ビルドの鍵で署名すると lockdown 下で insmod が EPERM になり起動しません。
 - **ksud 自己復旧 (userdata wipe 対応, `0015`)**: `user` 版 + relocked 端末で userdata wipe 直後の初回起動から KernelSU を有効にします。詳細 (失敗した試みの内訳、OS 側の組み込み方、署名鍵の罠) は [docs/ksud-self-restore.md](docs/ksud-self-restore.md) を参照。
-  - OS 側に `ksud` を `cc_prebuilt_binary` として `/system/bin/ksud` に同梱 (`patches/device-os/`)。
+  - OS 側に `ksud` を `cc_prebuilt_binary` として `/system/bin/ksud` に同梱
+    (正本は comet-gos-build の `os-patches/vendor/google_devices/comet/ksud/`)。
   - カーネル注入の `on post-fs-data` 冒頭で、`ksu` ドメインの `exec` として `toybox cp -f` で `/data/adb/ksud` へ同期し、`toybox chcon` で `ksu_file` へ relabel してから `ksud post-fs-data` を起動。
 
-- **udmabuf 起因の kernel panic 対処 (`0016`)**: GTK4-X11 + llvmpipe の Ghostty が `/dev/udmabuf` を mmap すると、アプリ終了頃に `Bad page map` → `list_del corruption` → panic していました。upstream の `VM_PFNMAP` 化を backport して根治します。原因解析・却下した代替案・検証手順は [docs/udmabuf-panic-fix.md](docs/udmabuf-panic-fix.md) を参照。**`2026112604` として OTA 生成済みですが、実機適用はまだ (2026-11-27 時点)**。
-- **パッチシリーズの脱落に注意**: `2026112601`〜`2603` のビルドでは `0010`/`0011`/`0013`/`0014` がツリーに入っていませんでした (`git status` には KSU 系しか出ないため気付けない)。ビルド後に `comet-gos-build` の `tools/verify-kernel.sh <dist>` で確認してください。
+- **udmabuf 起因の kernel panic 対処 (A1)**: GTK4-X11 + llvmpipe の Ghostty が `/dev/udmabuf` を mmap すると、アプリ終了頃に `Bad page map` → `list_del corruption` → panic していました。upstream の `VM_PFNMAP` 化を backport して根治します。原因解析・却下した代替案・検証手順は [docs/udmabuf-panic-fix.md](docs/udmabuf-panic-fix.md) を参照。**`2026112604` として OTA 生成済みですが、実機適用はまだ (2026-11-27 時点)**。
+- **パッチシリーズの脱落に注意**: `2026112601`〜`2603` のビルドでは旧 `0010`/`0011`/`0013`/`0014` がツリーに入っていませんでした (`git status` には KSU 系しか出ないため気付けない)。ビルド後に `comet-gos-build` の `tools/verify-kernel.sh <dist>` で確認してください。
 
 ## ビルド (NixOS ホスト)
 
 NixOS ホストでは kleaf の `hermetic_tools` が `PATH` を切り離すため、`patches/kleaf/hermetic_tools-nixos-host.patch` と適切な `bwrap` 環境を用いてビルドします。
 
 ```bash
-# 1. GrapheneOS kernel tree を取得 (branch 17) し、パッチと ksu ソースを適用
-#    aosp:         git am patches/aosp/*.patch
-#    device/kleaf: git apply patches/device/*.patch patches/kleaf/*.patch
-#    ksu:          ksu/kernelsu-src -> aosp/drivers/kernelsu
-#                  ksu/ksu_module_exports.c -> aosp/kernel/
-#                  nixos/nixos_gki.fragment -> private/devices/google/comet/
-# 2. ビルド (scmversion 解決のため KLEAF_REPO_MANIFEST を指定)
+# 1. KernelSU を固定参照から用意する (ksu/UPSTREAM 参照)
+#    git clone https://github.com/tiann/KernelSU && git checkout 932014ab5b2c
+#    git am /path/to/patches/kernelsu/K*.patch
+#    kernel/ を aosp/drivers/kernelsu へコピーし、include/uapi の symlink を
+#    上流 uapi/ のコピーで置き換える (.vscode と .clangd.example は除く)
+#    ※ ksu/kernelsu-src はこの手順の適用済みコピー (検証済み) なので、
+#      オフラインではそのままコピーしてもよい
+# 2. GrapheneOS kernel tree (tag 2026113000) にパッチを適用
+#    aosp:   git am patches/aosp/A*.patch
+#    device: private/devices/google/comet 側で git am patches/device/C*.patch
+#            し、nixos/nixos_gki.fragment を同ディレクトリへ配置
+#    kleaf:  build/kernel と prebuilts/build-tools に patches/kleaf/*.patch
+# 3. ビルド (scmversion 解決のため KLEAF_REPO_MANIFEST を指定)
 ./tools/bazel build --lto=full     KLEAF_REPO_MANIFEST=aosp_manifest.xml     --config=comet //private/devices/google/comet:zumapro_comet_dist
 ```
 
 ## 注意事項
 
-- `0008` で追加する `kernel/ksu_module_exports.c` のシンボルは、ツールチェイン更新等で strict KMI チェックに引っかかる場合、`android/abi_gki_aarch64_*` への追記が必要になります。
-- `0008` の `flask.h` / `av_permissions.h` は SELinux policy 更新時に `scripts/selinux/genheaders` との整合を確認してください。
-- `0012` (`CONFIG_CFI_PERMISSIVE=y`) は vendor module との CFI hash 不一致を許容するための設定です。全 vendor モジュールを同一ビルド系で揃えた場合は無効化を検討できます。
+- A6 で追加する `kernel/ksu_module_exports.c` のシンボルは、ツールチェイン更新等で strict KMI チェックに引っかかる場合、`android/abi_gki_aarch64_*` への追記が必要になります。
+- A6 の TU が参照する `flask.h` / `av_permissions.h` はビルド時に `scripts/selinux/genheaders` が生成します (旧シリーズにあった固定コピーは廃止したので、SELinux policy 更新時の手動整合確認は不要)。
+- C4 (`CONFIG_CFI_PERMISSIVE=y`) は vendor module との CFI hash 不一致を許容するための設定で、カーネル全体の CFI 執行を弱めます。全 vendor モジュールを同一ビルド系で揃えた場合は落としてください。
 
 ## ライセンス
 
