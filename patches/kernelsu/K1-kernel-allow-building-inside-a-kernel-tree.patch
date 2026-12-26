@@ -1,49 +1,84 @@
-From 5a89d89f0c49a6d6a0e3924b6e73fe73a219370a Mon Sep 17 00:00:00 2001
+From 647bda21cd8aabe8cb2e5c0620df2074da02872f Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 09:54:31 +0900
 Subject: [PATCH 1/5] kernel: allow building inside a kernel tree
 
-When KernelSU is placed inside a kernel tree at drivers/kernelsu,
-KSU_KERNEL_DIR does not always resolve under kleaf, and the in-tree
-copy is not a git repository of its own, so the version falls back
-to a dummy value.
+When the sources are placed in drivers/kernelsu of a kernel tree
+(instead of being cloned as a standalone repository for a DDK build),
+two things break:
 
-Add srctree-based include paths as a fallback and pin the fallback
-KSU_VERSION to 32601, which matches manager v3.3.0 (30000 + the
-number of commits in v3.3.0) and its uapi version 2.
+- KSU_KERNEL_DIR is derived from the git top-level, which is the
+  kernel tree, not the KernelSU directory. Fall back to the srctree
+  based path so the include directories resolve.
+- There is no KernelSU git repository to take the version from. Use
+  the fixed fallback 32601, which satisfies manager v3.3.0's
+  MINIMAL_SUPPORTED_KERNEL and matches what the manager displays.
+  The vendored copy's uapi headers are v3.3.0's (version 2),
+  matching manager v3.3.0 (manageUAPI=2).
+
+Also generate the SELinux flask.h on demand. The module's selinux
+objects include objsec.h, which includes the generated flask.h, and
+an in-tree build compiles this directory in parallel with
+security/selinux, so the header may not exist yet when they are
+compiled. Generate it with the same genheaders invocation as
+security/selinux/Makefile and make the module objects depend on it.
+
+The vendored copy in comet-gos-nixos-kernel (ksu/kernelsu-src) is
+this upstream tag with K1-K5 applied; see ksu/UPSTREAM there.
 
 Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
 ---
- kernel/Kbuild | 12 +++++++++++-
- 1 file changed, 11 insertions(+), 1 deletion(-)
+ kernel/Kbuild | 26 +++++++++++++++++++++++++-
+ 1 file changed, 25 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index 85932d3..7f0920a 100644
+index 85932d3..461fa2b 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
-@@ -83,7 +83,11 @@ KSU_KERNEL_DIR := $(src)
+@@ -69,6 +69,20 @@ endif
+ ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
+ ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
+ 
++# comet-nixos: the selinux objects in this module include objsec.h,
++# which includes the generated flask.h. In an in-tree build this
++# directory is compiled in parallel with security/selinux, so flask.h
++# may not have been generated yet. Generate it here if needed (the
++# same genheaders invocation as security/selinux/Makefile; the
++# genheaders binary is built in the scripts phase) and make the
++# module objects depend on it.
++KSU_FLASK_H := $(objtree)/security/selinux/flask.h
++$(KSU_FLASK_H): $(srctree)/security/selinux/include/classmap.h $(objtree)/scripts/selinux/genheaders/genheaders
++	$(Q)mkdir -p $(objtree)/security/selinux
++	$(Q)$(objtree)/scripts/selinux/genheaders/genheaders $(objtree)/security/selinux/flask.h $(objtree)/security/selinux/av_permissions.h
++
++$(addprefix $(obj)/,$(kernelsu-objs)): $(KSU_FLASK_H)
++
+ ifneq ($(KBUILD_EXTMOD),)
+ # 6.18 exports the external module source as srcroot when M/MO are used.
+ ifneq ($(srcroot),)
+@@ -83,7 +97,11 @@ KSU_KERNEL_DIR := $(src)
  endif
  endif
  
-+# comet-nixos: kleaf(in-tree) ビルドでは KSU_KERNEL_DIR の解決が当たらない
-+# ことがあるため、srctree ベースの include も併せて指定する (2026-09-29: v3.3.0)
++# comet-nixos: under kleaf (in-tree) builds KSU_KERNEL_DIR may not
++# resolve, so add the srctree-based include paths as well (v3.3.0).
  ccflags-y += -I$(KSU_KERNEL_DIR) -I$(KSU_KERNEL_DIR)/include
 +ccflags-y += -I$(srctree)/drivers/kernelsu -I$(srctree)/drivers/kernelsu/include
 +ccflags-y += -Idrivers/kernelsu -Idrivers/kernelsu/include
  
  obj-$(CONFIG_KSU) += kernelsu.o
  
-@@ -120,7 +124,13 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
+@@ -120,7 +138,13 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
  else
  # If there is no .git directory, use default version
  $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")
 -ccflags-y += -DKSU_VERSION=16
-+# comet-nixos: 独立 repo と判定されない(kernelsu を kernel repo 内に置く)ため
-+# フォールバック値を使う。manager v3.3.0 の MINIMAL_SUPPORTED_KERNEL=32513 を
-+# 満たし、manager 表示版数と一致させる。また本コピーの uapi は v3.3.0 = 2 で
-+# manager v3.3.0(manageUAPI=2)と一致させる(master は uapi 4 まで先行しており、
-+# manager 3.3.0 と pair させると requiresNewManager になるため v3.3.0 に合わせる)。
-+# (2026-09-29)
++# comet-nixos: the in-tree copy is not a standalone git repository,
++# so use the fallback version. 32601 satisfies manager v3.3.0's
++# MINIMAL_SUPPORTED_KERNEL (32513) and matches the version the
++# manager displays. The uapi in this copy is v3.3.0's (version 2),
++# matching manager v3.3.0 (manageUAPI=2); a newer uapi would make
++# the manager report requiresNewManager.
 +ccflags-y += -DKSU_VERSION=32601
  endif
  

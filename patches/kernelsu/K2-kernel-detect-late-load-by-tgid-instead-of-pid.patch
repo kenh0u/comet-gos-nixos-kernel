@@ -1,4 +1,4 @@
-From cdffcbe4dd3e15dd0aaeb9c868ea7ff663bb5436 Mon Sep 17 00:00:00 2001
+From 7127258f8b1788ffc8b12d947163ca2dbfaa3d54 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 09:54:44 +0900
 Subject: [PATCH 2/5] kernel: detect late load by tgid instead of pid

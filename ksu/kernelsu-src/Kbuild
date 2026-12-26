@@ -69,6 +69,20 @@ endif
 ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
 ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
 
+# comet-nixos: the selinux objects in this module include objsec.h,
+# which includes the generated flask.h. In an in-tree build this
+# directory is compiled in parallel with security/selinux, so flask.h
+# may not have been generated yet. Generate it here if needed (the
+# same genheaders invocation as security/selinux/Makefile; the
+# genheaders binary is built in the scripts phase) and make the
+# module objects depend on it.
+KSU_FLASK_H := $(objtree)/security/selinux/flask.h
+$(KSU_FLASK_H): $(srctree)/security/selinux/include/classmap.h $(objtree)/scripts/selinux/genheaders/genheaders
+	$(Q)mkdir -p $(objtree)/security/selinux
+	$(Q)$(objtree)/scripts/selinux/genheaders/genheaders $(objtree)/security/selinux/flask.h $(objtree)/security/selinux/av_permissions.h
+
+$(addprefix $(obj)/,$(kernelsu-objs)): $(KSU_FLASK_H)
+
 ifneq ($(KBUILD_EXTMOD),)
 # 6.18 exports the external module source as srcroot when M/MO are used.
 ifneq ($(srcroot),)
@@ -83,8 +97,8 @@ KSU_KERNEL_DIR := $(src)
 endif
 endif
 
-# comet-nixos: kleaf(in-tree) ビルドでは KSU_KERNEL_DIR の解決が当たらない
-# ことがあるため、srctree ベースの include も併せて指定する (2026-09-29: v3.3.0)
+# comet-nixos: under kleaf (in-tree) builds KSU_KERNEL_DIR may not
+# resolve, so add the srctree-based include paths as well (v3.3.0).
 ccflags-y += -I$(KSU_KERNEL_DIR) -I$(KSU_KERNEL_DIR)/include
 ccflags-y += -I$(srctree)/drivers/kernelsu -I$(srctree)/drivers/kernelsu/include
 ccflags-y += -Idrivers/kernelsu -Idrivers/kernelsu/include
@@ -124,12 +138,12 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
 else
 # If there is no .git directory, use default version
 $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")
-# comet-nixos: 独立 repo と判定されない(kernelsu を kernel repo 内に置く)ため
-# フォールバック値を使う。manager v3.3.0 の MINIMAL_SUPPORTED_KERNEL=32513 を
-# 満たし、manager 表示版数と一致させる。また本コピーの uapi は v3.3.0 = 2 で
-# manager v3.3.0(manageUAPI=2)と一致させる(master は uapi 4 まで先行しており、
-# manager 3.3.0 と pair させると requiresNewManager になるため v3.3.0 に合わせる)。
-# (2026-09-29)
+# comet-nixos: the in-tree copy is not a standalone git repository,
+# so use the fallback version. 32601 satisfies manager v3.3.0's
+# MINIMAL_SUPPORTED_KERNEL (32513) and matches the version the
+# manager displays. The uapi in this copy is v3.3.0's (version 2),
+# matching manager v3.3.0 (manageUAPI=2); a newer uapi would make
+# the manager report requiresNewManager.
 ccflags-y += -DKSU_VERSION=32601
 endif
 
