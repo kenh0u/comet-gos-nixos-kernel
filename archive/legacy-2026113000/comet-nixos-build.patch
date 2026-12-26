@@ -35,4 +35,4 @@ index 7e62694f..766a1481 100644
  build:comet --config=zumapro_base
  build:comet --//private/devices/google/common:kernel=//private/devices/google/comet:comet/kernel
 +build:comet --defconfig_fragment=//private/devices/google/comet:nixos_gki_fragment
-+build:comet --action_env=PATH=/bin:/usr/bin:/usr/sbin:/usr/local/bin:/run/current-system/sw/bin:/home/kenhou/.nix-profile/bin
++build:comet --action_env=PATH=/bin:/usr/bin:/usr/sbin:/usr/local/bin:/run/current-system/sw/bin:/home/<user>/.nix-profile/bin

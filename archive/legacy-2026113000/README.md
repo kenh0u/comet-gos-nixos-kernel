@@ -30,9 +30,12 @@ Do not apply these together with the new series.
 ## device/comet-nixos-build.patch → disposition
 
 Superseded by C1. Its `device.bazelrc` hunk also pinned
-`/home/kenhou/.nix-profile/bin` in PATH, which is dropped (host-local
+`/home/<user>/.nix-profile/bin` in PATH, which is dropped (host-local
 state does not belong in the patch; `build-kernel.sh` in
-comet-gos-build already overwrites that line).
+comet-gos-build already overwrites that line). The home path in this
+archive was redacted to `/home/<user>/` when this branch was prepared
+for publication; the unredacted original is in main commit `ba2f702`
+(`patches/device/comet-nixos-build.patch`).
 
 ## device-os/ → disposition
 
