@@ -1,11 +1,13 @@
-From 927c3fc2ef0febd6c2e3fada3a4dedef520abc3d Mon Sep 17 00:00:00 2001
+From afab2af1dfa48a354e71dc5c5af58a1d3e7e318d Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
-Date: Sat, 26 Dec 2026 09:59:10 +0900
+Date: Sat, 26 Dec 2026 11:12:55 +0900
 Subject: [PATCH 7/7] ANDROID: GKI: build KernelSU as a module
 
 Wire drivers/kernelsu into the build (Kconfig source and obj entry)
-and add kernelsu.ko to the arm64 GKI module list so it is loaded
-through the dlkm path at boot.
+and add kernelsu.ko to the arm64 GKI module list so it is staged
+with the other GKI modules. The OS build loads it from
+vendor_kernel_boot rather than system_dlkm (see comet-gos-build,
+modules.load-ksu.diff).
 
 The KernelSU sources themselves are not part of this series: place
 upstream KernelSU v3.3.0 with patches/kernelsu (K1-K5) applied into
@@ -16,11 +18,11 @@ Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
 ---
  drivers/Kconfig  | 2 ++
  drivers/Makefile | 2 ++
- modules.bzl      | 2 ++
- 3 files changed, 6 insertions(+)
+ modules.bzl      | 4 ++++
+ 3 files changed, 8 insertions(+)
 
 diff --git a/drivers/Kconfig b/drivers/Kconfig
-index 19ee995bd0ae..4a8b603e3fe1 100644
+index 19ee995bd..4a8b603e3 100644
 --- a/drivers/Kconfig
 +++ b/drivers/Kconfig
 @@ -240,3 +240,5 @@ source "drivers/peci/Kconfig"
@@ -30,7 +32,7 @@ index 19ee995bd0ae..4a8b603e3fe1 100644
 +
 +source "drivers/kernelsu/Kconfig"
 diff --git a/drivers/Makefile b/drivers/Makefile
-index bdf1c66141c9..d69d75d156d6 100644
+index bdf1c6614..d69d75d15 100644
 --- a/drivers/Makefile
 +++ b/drivers/Makefile
 @@ -189,3 +189,5 @@ obj-$(CONFIG_COUNTER)		+= counter/
@@ -40,14 +42,16 @@ index bdf1c66141c9..d69d75d156d6 100644
 +
 +obj-$(CONFIG_KSU) += kernelsu/
 diff --git a/modules.bzl b/modules.bzl
-index 14092f3b4199..067c850d8ad6 100644
+index 14092f3b4..22515bb54 100644
 --- a/modules.bzl
 +++ b/modules.bzl
-@@ -143,6 +143,8 @@ _ARM_GKI_MODULES_LIST = [
+@@ -143,6 +143,10 @@ _ARM_GKI_MODULES_LIST = [
  _ARM64_GKI_MODULES_LIST = [
      # keep sorted
      "arch/arm64/geniezone/gzvm.ko",
-+    # KernelSU as a GKI module, loaded through the dlkm path at boot.
++    # KernelSU as a GKI module. It is staged with the other GKI
++    # modules; the OS build loads it from vendor_kernel_boot
++    # instead of system_dlkm (see comet-gos-build).
 +    "drivers/kernelsu/kernelsu.ko",
  ]
  
