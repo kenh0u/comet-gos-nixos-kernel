@@ -11,6 +11,8 @@ back to which. Probing the host /bin first means this changes
 behaviour on non-NixOS hosts too; it is for local build hosts only.
 
 Applies to the build/kernel tree.
+Base: kernel_pixel_6.1 tag 2026113000 (0f4cb2762),
+build/kernel/kleaf/hermetic_tools.bzl blob 027b5fe0.
 Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
 
 ---

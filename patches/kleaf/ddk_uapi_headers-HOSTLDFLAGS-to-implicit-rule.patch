@@ -11,6 +11,8 @@ Pass HOSTCFLAGS/HOSTLDFLAGS through CFLAGS/LDFLAGS, which the
 implicit rule does pick up.
 
 Applies to the build/kernel tree.
+Base: kernel_pixel_6.1 tag 2026113000 (0f4cb2762),
+build/kernel/kleaf/impl/ddk/ddk_uapi_headers.bzl blob d5e27d89.
 Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
 
 ---
@@ -23,11 +25,11 @@ index d5e27d89..5d9970c7 100644
             mkdir -p {kernel_uapi_headers_dir}/usr
           # Make unifdef, required by scripts/headers_install.sh
 -           make -C ${{KERNEL_DIR}} -f /dev/null scripts/unifdef
-+           # comet-nixos(2026-11-27): make -f /dev/null は Makefile を読まないため
-+           # KBUILD_HOSTLDFLAGS/HOSTLDFLAGS が暗黙ルール(%: %.c)に渡らず、
-+           # CC=clang が LDFLAGS なしでホスト用 crt(-lgcc) を探して失敗する
-+           # (NixOS ホスト。/usr/lib/gcc が bazel sandbox から見えない)。
-+           # 暗黙ルールが拾う CFLAGS/LDFLAGS へ HOSTCFLAGS/HOSTLDFLAGS を渡す。
++           # comet-nixos: make -f /dev/null reads no Makefile, so
++           # KBUILD_HOSTLDFLAGS/HOSTLDFLAGS never reach the implicit
++           # rule (%: %.c) and CC=clang links the host crt without
++           # LDFLAGS (NixOS host; /usr/lib/gcc is not in the sandbox).
++           # Pass HOSTCFLAGS/HOSTLDFLAGS via CFLAGS/LDFLAGS instead.
 +           LDFLAGS="$HOSTLDFLAGS" CFLAGS="$HOSTCFLAGS" make -C ${{KERNEL_DIR}} -f /dev/null scripts/unifdef
           # Install each header individually
             while read -r hdr; do
