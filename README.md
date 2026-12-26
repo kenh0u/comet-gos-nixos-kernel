@@ -4,7 +4,7 @@ GrapheneOS 公式カーネルツリー（branch `17`, `6.1.193` / tag `202611300
 
 対象デバイス: Google Pixel 9 Pro Fold (`comet` / Tensor G4 / `zumapro`)
 
-> **検証状況**: GrapheneOS フルビルド（`user` バリアント）との組み合わせで実機ブート、KernelSU full モード（`lkm: true`, `late_load: false`）、および NixOS 26.05 (`systemd` PID 1) コンテナ + Termux-X11 GUI の稼働を実機で確認済みです。K5 (ksud 自己復旧) は `user` 版 `2026112603` + relocked bootloader で、userdata wipe 直後の初回起動と Recovery からの無 wipe OTA (`adb sideload`) の両方で検証済みです。
+> **検証状況**: 実機確認は `2026112603` 系が最新です。GrapheneOS フルビルド（`user` バリアント）との組み合わせで実機ブート、KernelSU full モード（`lkm: true`, `late_load: false`）、および NixOS 26.05 (`systemd` PID 1) コンテナ + Termux-X11 GUI の稼働を実機で確認済みです。K5 (ksud 自己復旧) は `user` 版 `2026112603` + relocked bootloader で、userdata wipe 直後の初回起動と Recovery からの無 wipe OTA (`adb sideload`) の両方で検証済みです。対象 tag `2026113000` の現行シリーズ (A1-A7 / K1-K5 / C1-C4 / kleaf) については、2026-12-26 に kernel_pixel_6.1 tag `2026113000` のツリーで kleaf ビルドが通り (kernelsu.ko を含む dist を生成)、comet-gos-build の手順どおり署名と modules.load 編集を行った dist に `verify-kernel.sh` が全項目 ok を返しました。**`2026113000` 系の実機ブート確認は未実施です。**
 
 ## 構成
 
@@ -47,13 +47,22 @@ ksu/              UPSTREAM (固定参照) + kernelsu-src (v3.3.0 + K1-K5 適用�
   - `kernelsu.ko` を `system_dlkm` ではなく `vendor_kernel_boot`（`vendor_kernel_boot.modules.load`）から初期読み込みし、full モード（`late_load: false`）で動作。
 - **`.ko` モジュール署名**: ビルド後の未署名 `.ko` は該当ビルドの `scripts/sign-file` と `certs/signing_key.{pem,x509}` で再署名して `comet-kernels` に反映。
   - **注意**: kleaf はカーネルをビルドするたびに `certs/signing_key.*` を新規生成します (bazel-out の `kernel_aarch64/certs/` にのみ存在)。ビルド直後に `certs/signing_key.{pem,x509}` と `scripts/sign-file` を bazel-out の外へ退避し、署名前に「退避した x509 が dist の `Image` 内に埋め込まれているか」を確認してください。別ビルドの鍵で署名すると lockdown 下で insmod が EPERM になり起動しません。
-- **ksud 自己復旧 (userdata wipe 対応, `0015`)**: `user` 版 + relocked 端末で userdata wipe 直後の初回起動から KernelSU を有効にします。詳細 (失敗した試みの内訳、OS 側の組み込み方、署名鍵の罠) は [docs/ksud-self-restore.md](docs/ksud-self-restore.md) を参照。
+- **ksud 自己復旧 (userdata wipe 対応, K5)**: `user` 版 + relocked 端末で userdata wipe 直後の初回起動から KernelSU を有効にします。詳細 (失敗した試みの内訳、OS 側の組み込み方、署名鍵の罠) は [docs/ksud-self-restore.md](docs/ksud-self-restore.md) を参照。
   - OS 側に `ksud` を `cc_prebuilt_binary` として `/system/bin/ksud` に同梱
     (正本は comet-gos-build の `os-patches/vendor/google_devices/comet/ksud/`)。
   - カーネル注入の `on post-fs-data` 冒頭で、`ksu` ドメインの `exec` として `toybox cp -f` で `/data/adb/ksud` へ同期し、`toybox chcon` で `ksu_file` へ relabel してから `ksud post-fs-data` を起動。
 
 - **udmabuf 起因の kernel panic 対処 (A1)**: GTK4-X11 + llvmpipe の Ghostty が `/dev/udmabuf` を mmap すると、アプリ終了頃に `Bad page map` → `list_del corruption` → panic していました。upstream の `VM_PFNMAP` 化を backport して根治します。原因解析・却下した代替案・検証手順は [docs/udmabuf-panic-fix.md](docs/udmabuf-panic-fix.md) を参照。**`2026112604` として OTA 生成済みですが、実機適用はまだ (2026-11-27 時点)**。
-- **パッチシリーズの脱落に注意**: `2026112601`〜`2603` のビルドでは旧 `0010`/`0011`/`0013`/`0014` がツリーに入っていませんでした (`git status` には KSU 系しか出ないため気付けない)。ビルド後に `comet-gos-build` の `tools/verify-kernel.sh <dist>` で確認してください。
+- **パッチシリーズの脱落に注意**: `2026112601`〜`2603` のビルドでは旧 `0010`/`0011`/`0014` (現シリーズの A2/A4/A3) がツリーに入っていませんでした (`git status` には KSU 系しか出ないため気付けない)。ビルド後に `comet-gos-build` の `tools/verify-kernel.sh <dist>` で確認してください。
+
+## 基点
+
+対象 tag `2026113000` での各シリーズの基点:
+
+- aosp (A1-A7): GrapheneOS/kernel_common-6.1 tag `2026113000` (`683243df516a`)
+- device (C1-C4): GrapheneOS/kernel_pixel_6.1 tag `2026113000` (`0f4cb2762`) の `private/devices/google/comet` (`BUILD.bazel` blob `6c69917d`、`device.bazelrc` blob `7e62694f`)
+- kernelsu (K1-K5): tiann/KernelSU tag `v3.3.0` (`932014ab5b2c`)
+- kleaf: kernel_pixel_6.1 tag `2026113000` のツリー (ファイル毎の blob は各パッチの `Base:` 行)
 
 ## ビルド (NixOS ホスト)
 
@@ -71,15 +80,16 @@ NixOS ホストでは kleaf の `hermetic_tools` が `PATH` を切り離すた�
 #    aosp:   git am patches/aosp/A*.patch
 #    device: private/devices/google/comet 側で git am patches/device/C*.patch
 #            し、nixos/nixos_gki.fragment を同ディレクトリへ配置
-#    kleaf:  build/kernel と prebuilts/build-tools に patches/kleaf/*.patch
+#    kleaf:  kernel_pixel_6.1 ツリーのルートで git am patches/kleaf/*.patch
+#            (パスはツリー全体の接頭辞付き。git apply でも可)
 # 3. ビルド (scmversion 解決のため KLEAF_REPO_MANIFEST を指定)
 ./tools/bazel build --lto=full     KLEAF_REPO_MANIFEST=aosp_manifest.xml     --config=comet //private/devices/google/comet:zumapro_comet_dist
 ```
 
 ## 注意事項
 
-- A6 で追加する `kernel/ksu_module_exports.c` のシンボルは、ツールチェイン更新等で strict KMI チェックに引っかかる場合、`android/abi_gki_aarch64_*` への追記が必要になります。
-- A6 の TU が参照する `flask.h` / `av_permissions.h` はビルド時に `scripts/selinux/genheaders` が生成します (旧シリーズにあった固定コピーは廃止したので、SELinux policy 更新時の手動整合確認は不要)。
+- A6 で追加する `security/selinux/ksu_module_exports.c` のシンボルは、ツールチェイン更新等で strict KMI チェックに引っかかる場合、`android/abi_gki_aarch64_*` への追記が必要になります。
+- A6 の TU が参照する `flask.h` / `av_permissions.h` はビルド時に `scripts/selinux/genheaders` が生成します (旧シリーズにあった固定コピーは廃止したので、SELinux policy 更新時の手動整合確認は不要)。依存は `security/selinux/Makefile` に宣言済みです。KernelSU モジュール側の objsec.h 経由の参照については K1 が同じ生成をオンデマンドで行います (並行ビルドで生成前にコンパイルされるため)。
 - C4 (`CONFIG_CFI_PERMISSIVE=y`) は vendor module との CFI hash 不一致を許容するための設定で、カーネル全体の CFI 執行を弱めます。全 vendor モジュールを同一ビルド系で揃えた場合は落としてください。
 
 ## ライセンス

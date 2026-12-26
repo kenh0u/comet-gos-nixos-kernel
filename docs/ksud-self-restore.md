@@ -24,7 +24,7 @@ relocked 端末では fastboot での書き換えもできないため、詰み�
 
 ### OS 側: `ksud` を `/system/bin/ksud` として同梱
 
-`vendor/google_devices/comet/ksud/Android.bp` (`patches/device-os/` に収録):
+`vendor/google_devices/comet/ksud/Android.bp` (正本は comet-gos-build の `os-patches/vendor/google_devices/comet/ksud/` に収録):
 
 ```soong
 cc_prebuilt_binary {
@@ -48,7 +48,7 @@ PRODUCT_PACKAGES += ksud
 このリポジトリはバイナリを頒布しないため、各自で用意したファイルを `ksud/ksud` に置いてください。
 `system` パーティションへ入るためラベルは `system_file` の既定のままよく、sepolicy の追加は不要です。
 
-### カーネル側: init.rc の注入内容 (`patches/aosp/0015-*.patch`)
+### カーネル側: init.rc の注入内容 (`patches/kernelsu/K5-*.patch`)
 
 ```
 on post-fs-data

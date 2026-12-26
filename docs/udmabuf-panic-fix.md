@@ -1,11 +1,11 @@
-# udmabuf 起因のカーネルパニック (Ghostty / llvmpipe) の修正 — `0016`
+# udmabuf 起因のカーネルパニック (Ghostty / llvmpipe) の修正 — A1
 
 対象: GrapheneOS `user` 版 `2026112603` (kernel `6.1.177-android14-11`, `Image.lz4` md5 `c3486c0b…`) で、
 **Ghostty を開いて約 2 分後に (終了時に) カーネルパニック**する問題。
 
 - 発生: 2026-11-27 04:05 JST, uptime 10865s に Ghostty 起動 → 10979s に panic。
 - 証拠: pstore `work/pstore-harvest/20261127-0405/pstore/console-ramoops-0` (host 側)。
-- 修正: `patches/aosp/0016-comet-nixos-udmabuf-VM_PFNMAP-vmf_insert_pfn.patch`
+- 修正: `patches/aosp/A1-udmabuf-use-vmf_insert_pfn-and-VM_PFNMAP.patch`
 - **検証状況: パッチ適用ビルド (`2026112604`, `Image.lz4` md5 `d88dcdb0…`) と OTA は生成済み。
   実機への sideload と Ghostty 起動/終了の確認はまだ (2026-11-27 時点で端末が手元に無いため未実施)。**
 
@@ -117,6 +117,8 @@ backport は hunks がそのまま当たりました (6.1 と v6.11 の当該関
 
 ## 5. あわせて行ったこと
 
+(この節は旧シリーズ番号で記録している。現行シリーズとの対応: `0010`→A2、`0011`→A4、`0013`→廃止、`0014`→A2/A3、`0016`→A1。)
+
 - **`0013` は未適用のまま**: 2603 のツリーに無いことは `verify-kernel.sh` で確認しましたが、ログの大量出力を抑えるだけのパッチなので今回は見送りました (次回 `git am` で入れること)。
 - **`0010` + `0014` を再適用**: 2603 のツリーから脱落していた (`vmlinux` に文字列が無いことで確認)。
   udmabuf 以外の経路 (X server の SHM など) への保険として残す。
@@ -131,7 +133,7 @@ backport は hunks がそのまま当たりました (6.1 と v6.11 の当該関
 
 ```bash
 # カーネル (NixOS ホスト)。詳細は README「ビルド」。
-#   patches/aosp/0016-*.patch を git am で適用後に通常どおり kleaf ビルド。
+#   patches/aosp/A1-*.patch を git am で適用後に通常どおり kleaf ビルド。
 
 # 反映確認 (目印):
 #   新: udmabuf_vm_fault が vmf_insert_pfn_prot を呼ぶ / mmap_udmabuf が w9 に 0x400 (VM_PFNMAP) を立てる

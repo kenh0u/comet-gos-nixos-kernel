@@ -14,7 +14,7 @@ Do not apply these together with the new series.
 | 0003 | Split: module list → A5, fragment entries → C2. The `# keep sorted` marker removal, the 8-space indent damage and the unrelated `net/can/can.ko` reorder were reverted in A5. |
 | 0004 | DRM logging part **dropped**: its premise was wrong (DRM_DEBUG_KMS is controlled by the `drm.debug` parameter, not dynamic debug; see the audit report). The VT fragment entries moved to C1. |
 | 0005 | **Dropped** as a patch: vendoring upstream KernelSU as a 15k-line patch hides the local changes. Replaced by the pinned upstream reference (`ksu/UPSTREAM`) plus K1-K5. |
-| 0006 | Folded into K1 (include paths, KSU_VERSION fallback). The uapi materialisation is unnecessary in the pinned layout. |
+| 0006 | Folded into K1 (include paths, KSU_VERSION fallback). Placing the sources into a kernel tree still requires materialising the uapi headers (see `ksu/UPSTREAM`, step 3). |
 | 0007 | Split: `CONFIG_KSU=m` → C3, version pin → K1. |
 | 0008 | Split: symbol exports → A6, module wiring → A7. **Dropped**: the modpost error-limit change (analysis-only), the fixed copies of the generated SELinux headers `flask.h`/`av_permissions.h` (the build generates them; fixed copies silently drift), and the duplicate `kernelsu.ko` registration in BUILD.bazel (modules.bzl is the connected list). |
 | 0009 | **Dropped** as a patch: it replaced 0005/0006 wholesale. The v3.3.0 content is now the pinned upstream itself. |
@@ -25,7 +25,7 @@ Do not apply these together with the new series.
 | 0014 | Folded into A2 (comment-only fix; the leak/no-leak case split is now written in A2 itself). |
 | 0015 | Moved to K5 (English translation of the message kept). |
 | 0016 | Re-taken as A1 by applying the upstream commit itself: the old file cited a non-existent full SHA (`7d79cd7844709b7c...`) and dropped the original author (Vivek Kasireddy) and trailers. Correct upstream commit: `7d79cd784470395539bda91bf0b3505ff5b2ab6d`. |
-| 0017 | Split into K3 (MTE tag preservation + NULL checks) and K4 (faulting uaccess in syscall hooks). An English version of the message existed in ba2f702 and was used as the base. |
+| 0017 | Split into K3 (MTE tag preservation + NULL checks on the execve paths) and K4 (faulting uaccess in the syscall hooks and the sulog capture, with its own NULL checks and the check_argv() return-value fix). An English version of the message existed in ba2f702 and was used as the base. |
 
 ## device/comet-nixos-build.patch → disposition
 
