@@ -16,11 +16,6 @@ instead of carrying fixed copies of the generated headers.
 These symbols give a module full control over the SELinux policy. This
 is only meant for builds that ship KernelSU.
 
-Drop two exports the built kernelsu.ko does not reference:
-__arm64_sys_close (the module goes through close_fd/filp_close)
-and strncpy_from_user_nofault (the sulog copy now uses the
-faulting variant).
-
 Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
 ---
  security/selinux/Makefile             |  10 +++
