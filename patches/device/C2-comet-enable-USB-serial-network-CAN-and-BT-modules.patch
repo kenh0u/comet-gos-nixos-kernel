@@ -1,4 +1,4 @@
-From afdc3f204a04ce588fd94c96ecce9e112c0add14 Mon Sep 17 00:00:00 2001
+From 123f409b8544682733209c6a2cbcd077bd352cfc Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 10:02:09 +0900
 Subject: [PATCH 2/4] comet: enable USB serial, network, CAN and BT modules

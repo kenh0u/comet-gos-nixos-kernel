@@ -1,4 +1,4 @@
-From 82b327427dca009b18a6d2090aa7d7ca9f0b7ad3 Mon Sep 17 00:00:00 2001
+From e8d26c17e9eaf7788a8b6f9f371320e74089465d Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 10:02:09 +0900
 Subject: [PATCH 4/4] comet: make CFI failures non-fatal

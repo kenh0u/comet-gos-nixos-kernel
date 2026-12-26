@@ -1,4 +1,4 @@
-From 6558792e44033bff00373598e562ab75f079b1c6 Mon Sep 17 00:00:00 2001
+From 6562056a82d28599aab4748d69a1786f01ccbb99 Mon Sep 17 00:00:00 2001
 From: kenh0u <21225079+kenh0u@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 10:02:09 +0900
 Subject: [PATCH 3/4] comet: build KernelSU as a module
@@ -6,6 +6,12 @@ Subject: [PATCH 3/4] comet: build KernelSU as a module
 Set CONFIG_KSU=m so kernelsu.ko is built as a GKI module and can be
 updated without rebuilding the whole kernel. The wiring is in the
 kernel tree series (patches/aosp, A7); the symbol exports are A6.
+
+The fragment also disables CONFIG_LOCALVERSION_AUTO at the end.
+That is not KernelSU-related: with it enabled, the kernel release
+string gains a git suffix and can exceed the 64 character limit, as
+the fragment comment says. It is a device release policy recorded in
+the same fragment.
 
 Signed-off-by: kenh0u <21225079+kenh0u@users.noreply.github.com>
 ---
