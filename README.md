@@ -31,7 +31,8 @@ patches/device/   private/devices/google/comet 向け (fragment の実体はこ�
 patches/kleaf/    NixOS ホストビルド対応 (hermetic_tools, ddk_uapi_headers, build-tools cp)
 nixos/            nixos_gki.fragment (C1-C4 を当てた結果と同一内容の正本コピー)
 ksu/              UPSTREAM (固定参照) + kernelsu-src (v3.3.0 + K1-K5 適用済みコピー)
-                  + ksu_module_exports.c (A6 と同一内容)
+                  (ksu_module_exports.c の正本は A6。以前置いていた repo 側コピーは
+                  二重管理を避けるため削除した)
 ```
 
 旧 `patches/device-os/` (ksud の Android.bp 等) は comet-gos-build 側
@@ -64,6 +65,8 @@ ksu/              UPSTREAM (固定参照) + kernelsu-src (v3.3.0 + K1-K5 適用�
 - kernelsu (K1-K5): tiann/KernelSU tag `v3.3.0` (`932014ab5b2c`)
 - kleaf: kernel_pixel_6.1 tag `2026113000` のツリー (ファイル毎の blob は各パッチの `Base:` 行)
 
+`kernel_pixel_6.1` は GitHub には無く、GitLab (`https://gitlab.com/GrapheneOS/kernel_pixel_6.1`) で公開されています。
+
 ## ビルド (NixOS ホスト)
 
 NixOS ホストでは kleaf の `hermetic_tools` が `PATH` を切り離すため、`patches/kleaf/hermetic_tools-nixos-host.patch` と適切な `bwrap` 環境を用いてビルドします。
@@ -82,14 +85,18 @@ NixOS ホストでは kleaf の `hermetic_tools` が `PATH` を切り離すた�
 #            し、nixos/nixos_gki.fragment を同ディレクトリへ配置
 #    kleaf:  kernel_pixel_6.1 ツリーのルートで git am patches/kleaf/*.patch
 #            (パスはツリー全体の接頭辞付き。git apply でも可)
-# 3. ビルド (scmversion 解決のため KLEAF_REPO_MANIFEST を指定)
-./tools/bazel build --lto=full     KLEAF_REPO_MANIFEST=aosp_manifest.xml     --config=comet //private/devices/google/comet:zumapro_comet_dist
+# 3. ビルドは comet-gos-build の build/build-kernel.sh を使う
+#    (KLEAF_REPO_MANIFEST の指定や kleaf-env.sh 経由の bwrap 実行を含む。
+#     bazel の引数に KLEAF_REPO_MANIFEST=... を書くと対象名と解釈されて
+#     エラーになるので、直接 bazel を叩く形は案内しない)
+export COMET_KERNEL_TREE=/path/to/kernel_pixel_6.1   # 手順 2 まで適用済みのツリー
+/path/to/comet-gos-build/build/build-kernel.sh /path/to/dist
 ```
 
 ## 注意事項
 
 - A6 で追加する `security/selinux/ksu_module_exports.c` のシンボルは、ツールチェイン更新等で strict KMI チェックに引っかかる場合、`android/abi_gki_aarch64_*` への追記が必要になります。
-- A6 の TU が参照する `flask.h` / `av_permissions.h` はビルド時に `scripts/selinux/genheaders` が生成します (旧シリーズにあった固定コピーは廃止したので、SELinux policy 更新時の手動整合確認は不要)。依存は `security/selinux/Makefile` に宣言済みです。KernelSU モジュール側の objsec.h 経由の参照については K1 が同じ生成をオンデマンドで行います (並行ビルドで生成前にコンパイルされるため)。
+- A6 の TU が参照する `flask.h` / `av_permissions.h` はビルド時に `scripts/selinux/genheaders` が生成します (旧シリーズにあった固定コピーは廃止したので、SELinux policy 更新時の手動整合確認は不要)。依存は `security/selinux/Makefile` に宣言済みです。KernelSU モジュール側の objsec.h 経由の参照については、K1 が同じ genheaders 呼び出しでモジュール側 `$(obj)` 配下に専用コピーを生成します (並行ビルドで selinux 側の生成前にコンパイルされるため。selinux 側のファイルへ直接書く形は、別 make プロセスとの競合になるので採りません)。
 - C4 (`CONFIG_CFI_PERMISSIVE=y`) は vendor module との CFI hash 不一致を許容するための設定で、カーネル全体の CFI 執行を弱めます。全 vendor モジュールを同一ビルド系で揃えた場合は落としてください。
 
 ## ライセンス
